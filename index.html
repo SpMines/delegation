@@ -314,7 +314,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbwAM2dEU4DlhabjCcHYrCZUzF9x8QZ2kxk9IU1ln_e8OzkTkFqKdvb9DSHczs2RqeKFGg/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxTy2yu7w7LIYYwI9W8a4-9xI2RaE3E9vpHjXULt9eeyftt3TKle_AECYZCLyj1FprQ/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
@@ -390,7 +390,7 @@ async function loadMyReport(){
   try{
     const r=await api('myStatus',{employeeId:ST.emp});
     if(!r.ok){ toast(r.error||'Failed','err'); return; }
-    document.getElementById('myRepName').textContent=r.name+' — Today ('+r.date+')';
+    document.getElementById('myRepName').textContent=r.name+' — This Hour & Next';
     const s=r.summary;
     document.getElementById('myRepStats').innerHTML=
       '<div class="s d"><b>'+s.done+'</b><span>Done</span></div>'+
