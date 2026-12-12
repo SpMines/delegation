@@ -173,6 +173,14 @@ td a{color:var(--copper2)}
 .login-box p{color:var(--muted);font-size:13px;margin-bottom:18px}
 .login-box input{margin-bottom:14px}
 
+/* floating admin logo */
+#adminFab{position:fixed;bottom:22px;right:22px;z-index:500;width:54px;height:54px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.15);background:linear-gradient(135deg,var(--copper),var(--copper2));
+  color:#fff;font-size:24px;cursor:pointer;box-shadow:0 10px 30px rgba(176,106,53,.5);
+  display:grid;place-items:center;transition:transform .2s}
+#adminFab:hover{transform:scale(1.08)}
+#adminFab:active{transform:scale(.95)}
+
 .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -210,7 +218,6 @@ td a{color:var(--copper2)}
       <button class="btn primary" id="continueBtn" style="margin-top:16px" onclick="goWork()" disabled>Continue →</button>
     </div>
 
-    <div class="switch"><a href="#admin" onclick="showAdmin()">Admin Dashboard →</a></div>
     <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vEmp">1.0.0</span></div>
   </div>
 
@@ -277,6 +284,9 @@ td a{color:var(--copper2)}
 
     <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v1.0.0</div>
   </div>
+
+  <!-- floating admin logo (bottom-right) -->
+  <button id="adminFab" onclick="showAdmin()" title="Admin">⛏</button>
 </div>
 
 <!-- =================== ADMIN APP =================== -->
@@ -330,7 +340,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyGPDWTy7WsG0OtmfelrV5ZI4epzzU45KnFD8yQfax9L4p1ZMqR3D-QF33W1iPmeZ5LYQ/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyMGiygWgU1i5QPuSxDitYWhNId4noIdixsOzZQPLto3jRp7yv9U5Wwtgp-lBYGNyJEjA/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
