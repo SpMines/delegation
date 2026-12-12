@@ -205,6 +205,7 @@ td a{color:var(--copper2)}
       <canvas id="canvas"></canvas>
       <img id="preview" class="prev" alt="preview">
       <div class="row2" id="camRow" style="display:none">
+        <button class="btn ghost" id="flipBtn" style="flex:0 0 auto;width:auto;padding:14px 16px;display:none" onclick="flipCamera()">🔄</button>
         <button class="btn ghost half" onclick="retake()">↻ Retake</button>
         <button class="btn primary half" onclick="capture()">✓ Capture</button>
       </div>
@@ -320,17 +321,18 @@ function tickClock(){
 setInterval(tickClock,1000); tickClock();
 
 /* ============ STATE ============ */
-let ST={ emp:'', gps:null, photo:null, mime:'image/jpeg', slot:null, deadline:15, stream:null };
+let ST={ emp:'', gps:null, photo:null, mime:'image/jpeg', slot:null, deadline:15, stream:null, facing:'environment' };
 
 /* ============ EMPLOYEE: boot ============ */
 async function bootEmp(){
   try{
     const slot=await api('currentSlot');
-    ST.slot=slot.slot; ST.deadline=slot.deadlineMin;
+    const dl = parseInt(slot.deadlineMin,10); const deadline = isNaN(dl)?15:dl;
+    ST.slot=slot.slot; ST.deadline=deadline;
     const b=document.getElementById('slotBanner');
     if(slot.open){
       document.getElementById('slotLabel').textContent=slot.slot;
-      document.getElementById('slotMeta').innerHTML='Upload window: '+slot.deadlineMin+' min · Server '+slot.serverTime;
+      document.getElementById('slotMeta').innerHTML='Upload window: '+deadline+' min · Server '+(slot.serverTime||'');
       b.classList.remove('closed');
     }else{
       document.getElementById('slotLabel').textContent='Closed';
@@ -372,10 +374,15 @@ function getGPS(){
 /* ============ CAMERA ============ */
 async function openCamera(){
   const video=document.getElementById('video');
+  // stop any existing stream before (re)opening — needed for flip
+  if(ST.stream){ ST.stream.getTracks().forEach(t=>t.stop()); ST.stream=null; }
   try{
-    ST.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    ST.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:ST.facing}},audio:false});
     video.srcObject=ST.stream; await video.play();
     video.style.display='block'; document.getElementById('camRow').style.display='flex';
+    document.getElementById('flipBtn').style.display='inline-flex';
+    // mirror the preview for selfie so it feels natural (saved photo not mirrored)
+    video.style.transform = ST.facing==='user' ? 'scaleX(-1)' : 'none';
     document.getElementById('camBtn').style.display='none';
     document.getElementById('preview').style.display='none';
   }catch(e){
@@ -386,6 +393,12 @@ async function openCamera(){
     inp.click();
     toast('Live camera blocked — using device camera picker.','');
   }
+}
+/* flip selfie <-> back */
+async function flipCamera(){
+  ST.facing = ST.facing==='environment' ? 'user' : 'environment';
+  await openCamera();
+  toast(ST.facing==='user'?'Selfie camera':'Back camera','');
 }
 function capture(){
   const video=document.getElementById('video'), canvas=document.getElementById('canvas');
