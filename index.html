@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>SP Mines &amp; Minerals · Hourly Photo Monitoring</title>
+<title>Sp Mines &amp; Minerals · Hourly Photo Monitoring</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,7 +24,13 @@ body{
     var(--black);
   color:var(--txt); min-height:100dvh; font-weight:400; letter-spacing:.2px;
 }
-.wrap{max-width:460px;margin:0 auto;padding:0 16px 40px}
+/* Title Case feel ("Samm" style) on headings, labels, buttons, nav — NOT on data/times/urls */
+h1,h2,h3,.step-h b,label.fl,.btn,.sec-h,.kpi span,.mrRow .st2,.st,.badge,.brand b,.brand span,.atab{text-transform:capitalize}
+/* center-align whole webapp */
+.wrap{max-width:460px;margin:0 auto;padding:0 16px 40px;text-align:center}
+.wrap .title{text-align:center}
+.wrap label.fl{text-align:center}
+.wrap select,.wrap input[type=text],.wrap input[type=password]{text-align:center}
 .admin .wrap{max-width:1120px}
 
 /* HEADER */
@@ -67,10 +73,13 @@ header{
 
 label.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.4px}
 select,input,button{font-family:inherit}
-select,input[type=text]{width:100%;padding:14px 14px;border-radius:12px;border:1px solid var(--line);
-  background:var(--slate);color:var(--txt);font-size:15px;outline:none;transition:.2s}
-select:focus{border-color:var(--copper)}
+select,input[type=text],input[type=password],input[type=date]{width:100%;padding:15px 16px;border-radius:14px;
+  border:1px solid var(--line);background:var(--slate);color:var(--txt);font-size:16px;outline:none;transition:.2s;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+select:focus,input[type=text]:focus,input[type=password]:focus,input[type=date]:focus{
+  border-color:var(--copper);box-shadow:0 0 0 3px rgba(176,106,53,.22)}
 select:disabled{opacity:.5}
+input::placeholder{color:var(--muted);opacity:.7}
 
 .btn{width:100%;padding:15px;border:none;border-radius:13px;font-size:15px;font-weight:700;letter-spacing:.4px;
   cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -173,6 +182,12 @@ td a{color:var(--copper2)}
 .login-box p{color:var(--muted);font-size:13px;margin-bottom:18px}
 .login-box input{margin-bottom:14px}
 
+/* admin tabs */
+.atabs{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
+.atab{padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:var(--slate);
+  color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.atab.active{background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;border-color:transparent}
+
 /* floating admin logo */
 #adminFab{position:fixed;bottom:22px;right:22px;z-index:500;width:54px;height:54px;border-radius:50%;
   border:2px solid rgba(255,255,255,.15);background:linear-gradient(135deg,var(--copper),var(--copper2));
@@ -192,7 +207,7 @@ td a{color:var(--copper2)}
 <div id="empApp">
   <header><div class="hd">
     <div class="logo">⛏</div>
-    <div class="brand"><b>SP MINES &amp; MINERALS</b><span>Crusher Plant</span></div>
+    <div class="brand"><b>Sp Mines &amp; Minerals</b><span>Crusher Plant</span></div>
     <div class="clock"><b id="clkTime">--:--</b><div id="clkDate">—</div></div>
   </div></header>
 
@@ -218,7 +233,7 @@ td a{color:var(--copper2)}
       <button class="btn primary" id="continueBtn" style="margin-top:16px" onclick="goWork()" disabled>Continue →</button>
     </div>
 
-    <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vEmp">1.0.0</span></div>
+    <div class="foot">Sp Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vEmp">1.0.0</span></div>
   </div>
 
   <!-- ===== PAGE 2: WORK (report + capture) ===== -->
@@ -282,7 +297,7 @@ td a{color:var(--copper2)}
       </div>
     </div>
 
-    <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v1.0.0</div>
+    <div class="foot">Sp Mines &amp; Minerals · Hourly Photo Monitoring · v1.0.0</div>
   </div>
 
   <!-- floating admin logo (bottom-right) -->
@@ -293,7 +308,7 @@ td a{color:var(--copper2)}
 <div id="adminApp" class="admin admin-hide">
   <header><div class="hd">
     <div class="logo">⛏</div>
-    <div class="brand"><b>SP MINES &amp; MINERALS</b><span>Admin Monitoring</span></div>
+    <div class="brand"><b>Sp Mines &amp; Minerals</b><span>Admin Monitoring</span></div>
     <div class="clock"><b id="aClkTime">--:--</b><div id="aClkDate">—</div></div>
   </div></header>
 
@@ -315,24 +330,54 @@ td a{color:var(--copper2)}
       <button class="btn ghost" style="width:auto;padding:10px 16px" onclick="adminLogout()">Sign Out 👋</button>
     </div>
 
-    <div class="kpis" id="kpis"></div>
-
-    <div class="filters">
-      <div class="fg"><label class="fl">Date</label><input type="date" id="fDate" onchange="loadDash()"></div>
-      <div class="fg"><label class="fl">Employee</label><select id="fEmp" onchange="loadRecords()"><option value="">All employees</option></select></div>
-      <button class="btn ghost" style="width:auto;padding:12px 18px" onclick="exportCSV()">⬇ Export CSV</button>
+    <!-- admin tabs -->
+    <div class="atabs">
+      <button class="atab active" data-t="monitor" onclick="adminTab('monitor')">Monitor</button>
+      <button class="atab" data-t="settings" onclick="adminTab('settings')">Settings</button>
     </div>
 
-    <div class="sec-h">Hourly Status Matrix</div>
-    <div class="tablewrap"><table class="gridtbl" id="gridTbl"><thead></thead><tbody></tbody></table></div>
+    <!-- MONITOR TAB -->
+    <div id="tabMonitor">
+      <div class="kpis" id="kpis"></div>
 
-    <div class="sec-h">Submission Records</div>
-    <div class="tablewrap"><table id="recTbl"><thead><tr>
-      <th>Request ID</th><th>Employee</th><th>Slot</th><th>Req Time</th><th>Upload Time</th>
-      <th>Delay (min)</th><th>Status</th><th>GPS Acc</th><th>Photo</th><th>Location</th>
-    </tr></thead><tbody></tbody></table></div>
+      <div class="filters">
+        <div class="fg"><label class="fl">Date</label><input type="date" id="fDate" onchange="loadDash()"></div>
+        <div class="fg"><label class="fl">Employee</label><select id="fEmp" onchange="loadRecords()"><option value="">All Employees</option></select></div>
+        <button class="btn ghost" style="width:auto;padding:12px 18px" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
 
-    <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vAdm">1.0.0</span></div>
+      <div class="sec-h">Hourly Status Matrix</div>
+      <div class="tablewrap"><table class="gridtbl" id="gridTbl"><thead></thead><tbody></tbody></table></div>
+
+      <div class="sec-h">Submission Records</div>
+      <div class="tablewrap"><table id="recTbl"><thead><tr>
+        <th>Request ID</th><th>Employee</th><th>Slot</th><th>Req Time</th><th>Upload Time</th>
+        <th>Delay (min)</th><th>Status</th><th>GPS Acc</th><th>Photo</th><th>Location</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tabSettings" class="admin-hide">
+      <div class="sec-h">Organisation Settings</div>
+      <div class="card" style="text-align:left;max-width:480px;margin:0 auto">
+        <label class="fl">Company Name</label>
+        <input type="text" id="cfgCompany" placeholder="SP Mines &amp; Minerals">
+        <div class="row2" style="margin-top:12px">
+          <div style="flex:1"><label class="fl">Shift Start</label><input type="text" id="cfgStart" placeholder="22:00"></div>
+          <div style="flex:1"><label class="fl">Shift End</label><input type="text" id="cfgEnd" placeholder="07:00"></div>
+        </div>
+        <div class="row2" style="margin-top:12px">
+          <div style="flex:1"><label class="fl">Interval (min)</label><input type="text" id="cfgInterval" placeholder="60"></div>
+          <div style="flex:1"><label class="fl">Deadline (min)</label><input type="text" id="cfgDeadline" placeholder="15"></div>
+        </div>
+        <label class="fl" style="margin-top:12px">Working Days</label>
+        <input type="text" id="cfgDays" placeholder="Mon,Tue,Wed,Thu,Fri,Sat">
+        <div class="pill" id="cfgHint" style="margin-top:12px">Times are 24-hour. End before Start = overnight (night shift).</div>
+        <button class="btn primary" style="margin-top:16px" onclick="saveConfig()">Save Settings 💾</button>
+      </div>
+    </div>
+
+    <div class="foot">Sp Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vAdm">1.0.0</span></div>
   </div>
 </div>
 
@@ -340,7 +385,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyMGiygWgU1i5QPuSxDitYWhNId4noIdixsOzZQPLto3jRp7yv9U5Wwtgp-lBYGNyJEjA/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyJXSTUFzN6Qx512Tlg_VhmdG5kEAN4mCc28w3_Jt1D7x9mAOUbN1em9mVAGDQsNGJTeg/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
@@ -606,6 +651,44 @@ function enterDash(){
   loadDash();
 }
 function tok(){ return localStorage.getItem('spmm_tok'); }
+
+/* ADMIN TABS */
+function adminTab(t){
+  document.querySelectorAll('.atab').forEach(b=> b.classList.toggle('active', b.dataset.t===t));
+  document.getElementById('tabMonitor').classList.toggle('admin-hide', t!=='monitor');
+  document.getElementById('tabSettings').classList.toggle('admin-hide', t!=='settings');
+  if(t==='settings') loadConfig();
+}
+async function loadConfig(){
+  try{
+    const r=await api('adminGetConfig',{token:tok()});
+    if(!r.ok){ toast(r.error||'Failed','err'); return; }
+    const c=r.config;
+    document.getElementById('cfgCompany').value=c.Company_Name||'';
+    document.getElementById('cfgStart').value=c.Working_Start_Time||'';
+    document.getElementById('cfgEnd').value=c.Working_End_Time||'';
+    document.getElementById('cfgInterval').value=c.Hourly_Interval||'';
+    document.getElementById('cfgDeadline').value=c.Upload_Deadline||'';
+    document.getElementById('cfgDays').value=c.Operational_Days||'';
+  }catch(e){ toast(e.message,'err'); }
+}
+async function saveConfig(){
+  const cfg={
+    Company_Name:document.getElementById('cfgCompany').value,
+    Working_Start_Time:document.getElementById('cfgStart').value,
+    Working_End_Time:document.getElementById('cfgEnd').value,
+    Hourly_Interval:document.getElementById('cfgInterval').value,
+    Upload_Deadline:document.getElementById('cfgDeadline').value,
+    Operational_Days:document.getElementById('cfgDays').value
+  };
+  try{
+    const r=await api('adminSaveConfig',{token:tok(), config:cfg});
+    if(!r.ok){ toast(r.error||'Save failed','err'); return; }
+    document.getElementById('cfgHint').textContent=r.preview;
+    toast('Settings saved','ok');
+    loadDash();
+  }catch(e){ toast(e.message,'err'); }
+}
 
 async function loadDash(){
   try{
