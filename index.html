@@ -188,10 +188,11 @@ td a{color:var(--copper2)}
     <div class="clock"><b id="clkTime">--:--</b><div id="clkDate">—</div></div>
   </div></header>
 
-  <div class="wrap">
+  <!-- ===== PAGE 1: SELECT EMPLOYEE ===== -->
+  <div class="wrap" id="pageSelect">
     <div class="title">
       <h1>Hourly Work Update</h1>
-      <p>Capture your work photo for the current hour.</p>
+      <p>Select your name to begin.</p>
     </div>
 
     <div class="slot" id="slotBanner">
@@ -202,32 +203,48 @@ td a{color:var(--copper2)}
       <div class="dot"></div>
     </div>
 
-    <!-- STEP 1 employee -->
     <div class="card">
-      <div class="step-h" id="h1"><div class="step-n">1</div><b>Select your name</b><span class="tick">✓</span></div>
+      <div class="step-h" id="h1"><div class="step-n">1</div><b>Who are you?</b><span class="tick">✓</span></div>
       <label class="fl">Employee</label>
       <select id="empSel"><option value="">Loading employees…</option></select>
+      <button class="btn primary" id="continueBtn" style="margin-top:16px" onclick="goWork()" disabled>Continue →</button>
     </div>
 
-    <!-- MY REPORT (shows after name select) -->
-    <div class="card admin-hide" id="myReportCard">
-      <div class="step-h"><div class="step-n" style="background:var(--beige);color:#1a0f06">★</div><b id="myRepName">My Today Report</b>
+    <div class="switch"><a href="#admin" onclick="showAdmin()">Admin Dashboard →</a></div>
+    <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vEmp">1.0.0</span></div>
+  </div>
+
+  <!-- ===== PAGE 2: WORK (report + capture) ===== -->
+  <div class="wrap admin-hide" id="pageWork">
+    <div class="title" style="display:flex;align-items:center;gap:10px">
+      <button class="btn ghost" style="width:auto;padding:8px 14px" onclick="goSelect()">←</button>
+      <div><h1 id="workName">—</h1><p>Capture your work photo for the current hour.</p></div>
+    </div>
+
+    <div class="slot" id="slotBanner2">
+      <div><div class="big" id="slotLabel2">—</div><div class="meta" id="slotMeta2">—</div></div>
+      <div class="dot"></div>
+    </div>
+
+    <!-- MY REPORT -->
+    <div class="card" id="myReportCard">
+      <div class="step-h"><div class="step-n" style="background:var(--beige);color:#1a0f06">★</div><b id="myRepName">My Report</b>
         <span style="margin-left:auto;cursor:pointer;color:var(--copper2);font-size:13px" onclick="loadMyReport()">↻ Refresh</span></div>
       <div class="mrStats" id="myRepStats"></div>
       <div class="mrList" id="myRepList"></div>
     </div>
 
-    <!-- STEP 2 GPS -->
+    <!-- GPS -->
     <div class="card">
-      <div class="step-h" id="h2"><div class="step-n">2</div><b>Share location (GPS)</b><span class="tick">✓</span></div>
+      <div class="step-h" id="h2"><div class="step-n">1</div><b>Share location (GPS)</b><span class="tick">✓</span></div>
       <button class="btn ghost" id="gpsBtn" onclick="getGPS()">📍 Capture my location</button>
       <div id="gpsPill" class="pill">Location not captured yet</div>
       <div class="map" id="gpsMap"></div>
     </div>
 
-    <!-- STEP 3 photo -->
+    <!-- PHOTO -->
     <div class="card">
-      <div class="step-h" id="h3"><div class="step-n">3</div><b>Take work photo</b><span class="tick">✓</span></div>
+      <div class="step-h" id="h3"><div class="step-n">2</div><b>Take work photo</b><span class="tick">✓</span></div>
       <button class="btn ghost" id="camBtn" onclick="openCamera()">📷 Open camera</button>
       <video id="video" playsinline></video>
       <canvas id="canvas"></canvas>
@@ -240,14 +257,14 @@ td a{color:var(--copper2)}
       <div id="photoPill" class="pill">No photo yet</div>
     </div>
 
-    <!-- STEP 4 submit -->
+    <!-- SUBMIT -->
     <div class="card">
-      <div class="step-h"><div class="step-n">4</div><b>Submit</b></div>
+      <div class="step-h"><div class="step-n">3</div><b>Submit</b></div>
       <button class="btn primary" id="subBtn" onclick="submitAll()" disabled>Submit Update ⚡</button>
-      <div class="pill" id="subHint">Complete steps 1–3 to enable submit</div>
+      <div class="pill" id="subHint">Capture location + photo to enable submit</div>
     </div>
 
-    <!-- RESULT (hidden) -->
+    <!-- RESULT -->
     <div class="card admin-hide" id="resultCard">
       <div class="result">
         <div class="ic" id="resIc">✅</div>
@@ -258,8 +275,7 @@ td a{color:var(--copper2)}
       </div>
     </div>
 
-    <div class="switch"><a href="#admin" onclick="showAdmin()">Admin Dashboard →</a></div>
-    <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vEmp">1.0.0</span></div>
+    <div class="foot">SP Mines &amp; Minerals · Hourly Photo Monitoring · v1.0.0</div>
   </div>
 </div>
 
@@ -357,16 +373,8 @@ async function bootEmp(){
     const slot=await api('currentSlot');
     const dl = parseInt(slot.deadlineMin,10); const deadline = isNaN(dl)?15:dl;
     ST.slot=slot.slot; ST.deadline=deadline;
-    const b=document.getElementById('slotBanner');
-    if(slot.open){
-      document.getElementById('slotLabel').textContent=slot.slot;
-      document.getElementById('slotMeta').innerHTML='Upload window: '+deadline+' min · Server '+(slot.serverTime||'');
-      b.classList.remove('closed');
-    }else{
-      document.getElementById('slotLabel').textContent='Closed';
-      document.getElementById('slotMeta').textContent='Outside working hours or non-working day.';
-      b.classList.add('closed');
-    }
+    paintSlot(document.getElementById('slotBanner'),'slotLabel','slotMeta',slot,deadline);
+    paintSlot(document.getElementById('slotBanner2'),'slotLabel2','slotMeta2',slot,deadline);
   }catch(e){ toast(e.message,'err'); }
 
   try{
@@ -376,8 +384,37 @@ async function bootEmp(){
     (r.employees||[]).forEach(e=>{
       const o=document.createElement('option'); o.value=e.id; o.textContent=e.name; sel.appendChild(o);
     });
-    sel.onchange=()=>{ ST.emp=sel.value; mark('h1',!!sel.value); refreshSubmit(); loadMyReport(); };
+    sel.onchange=()=>{ ST.emp=sel.value; mark('h1',!!sel.value);
+      document.getElementById('continueBtn').disabled=!sel.value; };
   }catch(e){ document.getElementById('empSel').innerHTML='<option>Failed to load</option>'; toast(e.message,'err'); }
+}
+function paintSlot(b,labelId,metaId,slot,deadline){
+  if(!b) return;
+  if(slot.open){
+    document.getElementById(labelId).textContent=slot.slot;
+    document.getElementById(metaId).innerHTML='Upload window: '+deadline+' min · Server '+(slot.serverTime||'');
+    b.classList.remove('closed');
+  }else{
+    document.getElementById(labelId).textContent='Closed';
+    document.getElementById(metaId).textContent='Outside working hours or non-working day.';
+    b.classList.add('closed');
+  }
+}
+/* PAGE NAV */
+function goWork(){
+  if(!ST.emp){ toast('Select your name','err'); return; }
+  const name=document.getElementById('empSel').selectedOptions[0].textContent;
+  document.getElementById('workName').textContent=name;
+  document.getElementById('pageSelect').classList.add('admin-hide');
+  document.getElementById('pageWork').classList.remove('admin-hide');
+  window.scrollTo(0,0);
+  refreshSubmit(); loadMyReport();
+}
+function goSelect(){
+  stopCam();
+  document.getElementById('pageWork').classList.add('admin-hide');
+  document.getElementById('pageSelect').classList.remove('admin-hide');
+  window.scrollTo(0,0);
 }
 function mark(id,on){ document.getElementById(id).classList.toggle('done',!!on); }
 
@@ -511,8 +548,8 @@ async function submitAll(){
   }catch(e){ toast(e.message,'err'); btn.disabled=false; btn.innerHTML=old; }
 }
 function showResult(r){
-  document.querySelectorAll('#empApp .card').forEach(c=>{ if(c.id!=='resultCard') c.style.display='none'; });
-  document.getElementById('slotBanner').style.display='none';
+  document.querySelectorAll('#pageWork .card').forEach(c=>{ if(c.id!=='resultCard') c.style.display='none'; });
+  const b2=document.getElementById('slotBanner2'); if(b2) b2.style.display='none';
   const card=document.getElementById('resultCard'); card.classList.remove('admin-hide'); card.style.display='block';
   const late=r.status==='Late';
   document.getElementById('resIc').textContent= late?'⏰':'✅';
@@ -524,7 +561,7 @@ function showResult(r){
   const b=document.getElementById('resBadge'); b.textContent=r.status; b.className='badge '+r.status;
 }
 function resetForm(){
-  ST={ emp:'', gps:null, photo:null, mime:'image/jpeg', slot:ST.slot, deadline:ST.deadline, stream:null };
+  ST={ emp:'', gps:null, photo:null, mime:'image/jpeg', slot:ST.slot, deadline:ST.deadline, stream:null, facing:'environment' };
   location.reload();
 }
 
