@@ -92,6 +92,26 @@ video,canvas,img.prev{width:100%;border-radius:12px;background:#000;margin-top:1
 .map{margin-top:8px;font-size:12px}
 .map a{color:var(--copper2)}
 
+/* MY REPORT */
+.mrStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.mrStats .s{background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.mrStats .s b{font-size:20px;font-weight:800;display:block;line-height:1}
+.mrStats .s span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.mrStats .s.d b{color:var(--ok)} .mrStats .s.l b{color:var(--late)} .mrStats .s.p b{color:var(--pend)} .mrStats .s.r b{color:var(--copper2)}
+.mrList{display:flex;flex-direction:column;gap:8px}
+.mrRow{display:flex;align-items:center;gap:12px;background:var(--slate);border:1px solid var(--line);
+  border-left:4px solid var(--line);border-radius:12px;padding:11px 14px}
+.mrRow.Completed{border-left-color:var(--ok)} .mrRow.Late{border-left-color:var(--late)}
+.mrRow.Pending{border-left-color:var(--pend)} .mrRow.upcoming{border-left-color:var(--slate2);opacity:.6}
+.mrRow .slot{font-size:16px;font-weight:700;min-width:58px}
+.mrRow .info{font-size:11px;color:var(--muted);line-height:1.4}
+.mrRow .info a{color:var(--copper2)}
+.mrRow .st2{margin-left:auto;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.mrRow .st2.Completed{background:rgba(47,168,79,.16);color:var(--ok)}
+.mrRow .st2.Late{background:rgba(239,138,28,.16);color:var(--late)}
+.mrRow .st2.Pending{background:rgba(226,59,46,.16);color:var(--pend)}
+.mrRow .st2.upcoming{background:var(--slate2);color:var(--muted)}
+
 /* RESULT */
 .result{text-align:center;padding:26px 18px}
 .result .ic{font-size:46px;margin-bottom:8px}
@@ -187,6 +207,14 @@ td a{color:var(--copper2)}
       <div class="step-h" id="h1"><div class="step-n">1</div><b>Select your name</b><span class="tick">✓</span></div>
       <label class="fl">Employee</label>
       <select id="empSel"><option value="">Loading employees…</option></select>
+    </div>
+
+    <!-- MY REPORT (shows after name select) -->
+    <div class="card admin-hide" id="myReportCard">
+      <div class="step-h"><div class="step-n" style="background:var(--beige);color:#1a0f06">★</div><b id="myRepName">My Today Report</b>
+        <span style="margin-left:auto;cursor:pointer;color:var(--copper2);font-size:13px" onclick="loadMyReport()">↻ Refresh</span></div>
+      <div class="mrStats" id="myRepStats"></div>
+      <div class="mrList" id="myRepList"></div>
     </div>
 
     <!-- STEP 2 GPS -->
@@ -286,7 +314,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxRJ56mplONpeeDRF7ADSYcuLQS4tWGGo8XirezHU1rvRa63LYmAFZ7VMFEZYSgX_nyLQ/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbwAM2dEU4DlhabjCcHYrCZUzF9x8QZ2kxk9IU1ln_e8OzkTkFqKdvb9DSHczs2RqeKFGg/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
@@ -348,10 +376,43 @@ async function bootEmp(){
     (r.employees||[]).forEach(e=>{
       const o=document.createElement('option'); o.value=e.id; o.textContent=e.name; sel.appendChild(o);
     });
-    sel.onchange=()=>{ ST.emp=sel.value; mark('h1',!!sel.value); refreshSubmit(); };
+    sel.onchange=()=>{ ST.emp=sel.value; mark('h1',!!sel.value); refreshSubmit(); loadMyReport(); };
   }catch(e){ document.getElementById('empSel').innerHTML='<option>Failed to load</option>'; toast(e.message,'err'); }
 }
 function mark(id,on){ document.getElementById(id).classList.toggle('done',!!on); }
+
+/* ============ MY REPORT ============ */
+async function loadMyReport(){
+  const card=document.getElementById('myReportCard');
+  if(!ST.emp){ card.classList.add('admin-hide'); return; }
+  card.classList.remove('admin-hide');
+  document.getElementById('myRepList').innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:10px">Loading…</div>';
+  try{
+    const r=await api('myStatus',{employeeId:ST.emp});
+    if(!r.ok){ toast(r.error||'Failed','err'); return; }
+    document.getElementById('myRepName').textContent=r.name+' — Today ('+r.date+')';
+    const s=r.summary;
+    document.getElementById('myRepStats').innerHTML=
+      '<div class="s d"><b>'+s.done+'</b><span>Done</span></div>'+
+      '<div class="s l"><b>'+s.late+'</b><span>Late</span></div>'+
+      '<div class="s p"><b>'+s.pending+'</b><span>Pending</span></div>'+
+      '<div class="s r"><b>'+s.rate+'%</b><span>Rate</span></div>';
+    document.getElementById('myRepList').innerHTML = r.rows.map(x=>{
+      const st=x.status||'upcoming'; const lbl=x.status||'Upcoming';
+      let info='';
+      if(x.status==='Completed'||x.status==='Late'){
+        info='Uploaded '+(x.upTime||'—')+(x.delay!==''?(' · +'+x.delay+'m'):'')+
+          (x.photo?' · <a target="_blank" href="'+x.photo+'">Photo</a>':'')+
+          (x.maps?' · <a target="_blank" href="'+x.maps+'">Map</a>':'');
+      }else if(x.status==='Pending'){ info='Missed — no upload'; }
+      else if(x.status==='Rejected'){ info='Submission failed'; }
+      else { info='Not due yet'; }
+      return '<div class="mrRow '+st+'"><div class="slot">'+esc(x.slot)+'</div>'+
+        '<div class="info">'+info+'</div>'+
+        '<div class="st2 '+st+'">'+lbl+'</div></div>';
+    }).join('') || '<div style="color:var(--muted);font-size:13px;text-align:center">No slots today (non-working day?)</div>';
+  }catch(e){ toast(e.message,'err'); }
+}
 
 /* ============ GPS ============ */
 function getGPS(){
