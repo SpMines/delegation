@@ -259,14 +259,19 @@ td a{color:var(--copper2)}
       <div class="dot"></div>
     </div>
 
-    <!-- MY REPORT -->
-    <div class="card" id="myReportCard">
-      <div class="step-h"><div class="step-n" style="background:var(--beige);color:#1a0f06">★</div><b id="myRepName">My Report</b>
-        <span style="margin-left:auto;cursor:pointer;color:var(--copper2);font-size:13px" onclick="loadMyReport()">↻ Refresh</span></div>
-      <div class="mrStats" id="myRepStats"></div>
-      <div class="mrList" id="myRepList"></div>
+    <!-- DONE BANNER (shown if already uploaded this hour) -->
+    <div class="card admin-hide" id="doneCard">
+      <div class="result">
+        <div class="ic">✅</div>
+        <h2 id="doneTitle">Done!</h2>
+        <p id="doneMsg"></p>
+        <div class="badge Completed">Completed</div>
+        <div style="margin-top:16px"><button class="btn ghost" onclick="loadHour()">↻ Refresh</button></div>
+      </div>
     </div>
 
+    <!-- CAPTURE BLOCK (shown if NOT uploaded this hour) -->
+    <div id="captureBlock">
     <!-- GPS -->
     <div class="card">
       <div class="step-h" id="h2"><div class="step-n">1</div><b>Share location (GPS)</b><span class="tick">✓</span></div>
@@ -296,6 +301,7 @@ td a{color:var(--copper2)}
       <button class="btn primary" id="subBtn" onclick="submitAll()" disabled>Submit Update ⚡</button>
       <div class="pill" id="subHint">Capture location + photo to enable submit</div>
     </div>
+    </div><!-- /captureBlock -->
 
     <!-- RESULT -->
     <div class="card admin-hide" id="resultCard">
@@ -399,7 +405,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbwe1bC1j77HW-ewIyQ334DgECQTT52A1bYvvv5RDjIOkt76-n5nNuD5uEMiYEax1ETsfA/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxOuli0OHBe-lxlglveJ84gQUBgvcyNwUMRyrrSHlAfV4SCACM094wg4OD2TJtJjp96kA/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
@@ -483,7 +489,7 @@ function goWork(){
   document.getElementById('pageSelect').classList.add('admin-hide');
   document.getElementById('pageWork').classList.remove('admin-hide');
   window.scrollTo(0,0);
-  refreshSubmit(); loadMyReport();
+  refreshSubmit(); loadHour();
   setTimeout(()=>done(btn,old),400);
 }
 function goSelect(){
@@ -495,35 +501,33 @@ function goSelect(){
 function mark(id,on){ document.getElementById(id).classList.toggle('done',!!on); }
 
 /* ============ MY REPORT ============ */
-async function loadMyReport(){
-  const card=document.getElementById('myReportCard');
-  if(!ST.emp){ card.classList.add('admin-hide'); return; }
-  card.classList.remove('admin-hide');
-  document.getElementById('myRepList').innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:10px">Loading…</div>';
+/* Check current hour: already uploaded? → show Done. Else → show capture request. */
+async function loadHour(){
+  if(!ST.emp) return;
+  const doneCard=document.getElementById('doneCard');
+  const cap=document.getElementById('captureBlock');
   try{
-    const r=await api('myStatus',{employeeId:ST.emp});
+    const r=await api('hourStatus',{employeeId:ST.emp});
     if(!r.ok){ toast(r.error||'Failed','err'); return; }
-    document.getElementById('myRepName').textContent=r.name+' — This Hour & Next';
-    const s=r.summary;
-    document.getElementById('myRepStats').innerHTML=
-      '<div class="s d"><b>'+s.done+'</b><span>Done</span></div>'+
-      '<div class="s l"><b>'+s.late+'</b><span>Late</span></div>'+
-      '<div class="s p"><b>'+s.pending+'</b><span>Pending</span></div>'+
-      '<div class="s r"><b>'+s.rate+'%</b><span>Rate</span></div>';
-    document.getElementById('myRepList').innerHTML = r.rows.map(x=>{
-      const st=x.status||'upcoming'; const lbl=x.status||'Upcoming';
-      let info='';
-      if(x.status==='Completed'||x.status==='Late'){
-        info='Uploaded '+(x.upTime||'—')+(x.delay!==''?(' · +'+x.delay+'m'):'')+
-          (x.photo?' · <a target="_blank" href="'+x.photo+'">Photo</a>':'')+
-          (x.maps?' · <a target="_blank" href="'+x.maps+'">Map</a>':'');
-      }else if(x.status==='Pending'){ info='Missed — no upload'; }
-      else if(x.status==='Rejected'){ info='Submission failed'; }
-      else { info='Not due yet'; }
-      return '<div class="mrRow '+st+'"><div class="slot">'+esc(x.slot)+'</div>'+
-        '<div class="info">'+info+'</div>'+
-        '<div class="st2 '+st+'">'+lbl+'</div></div>';
-    }).join('') || '<div style="color:var(--muted);font-size:13px;text-align:center">No slots today (non-working day?)</div>';
+    if(!r.open){
+      // outside shift — hide both, show message on slot banner area
+      doneCard.classList.add('admin-hide'); cap.classList.add('admin-hide');
+      document.getElementById('slotMeta2').textContent=r.message||'Outside working hours.';
+      return;
+    }
+    if(r.uploaded){
+      // already done this hour → show Done, hide capture
+      cap.classList.add('admin-hide');
+      doneCard.classList.remove('admin-hide');
+      document.getElementById('doneTitle').textContent='Done For '+r.slot;
+      document.getElementById('doneMsg').innerHTML='Photo Already Submitted This Hour.<br>Uploaded '+(r.upTime||'')+
+        (r.photo?' · <a target="_blank" style="color:var(--copper2)" href="'+r.photo+'">Photo</a>':'')+
+        (r.maps?' · <a target="_blank" style="color:var(--copper2)" href="'+r.maps+'">Location</a>':'');
+    }else{
+      // not uploaded → request photo
+      doneCard.classList.add('admin-hide');
+      cap.classList.remove('admin-hide');
+    }
   }catch(e){ toast(e.message,'err'); }
 }
 
