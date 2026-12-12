@@ -34,10 +34,14 @@ h1,h2,h3,.step-h b,label.fl,.btn,.sec-h,.kpi span,.mrRow .st2,.st,.badge,.brand 
 .admin .wrap{max-width:1120px}
 /* DESKTOP: stretch to full width */
 @media(min-width:900px){
-  #pageSelect,#pageWork{max-width:620px}
-  #adminDash{max-width:100vw;width:100%;padding-left:40px;padding-right:40px}
+  #pageSelect,#pageWork{max-width:900px}
+  #pageWork .card, #pageSelect .card{max-width:760px;margin-left:auto;margin-right:auto}
+  #adminDash{max-width:100%;width:100%;padding-left:40px;padding-right:40px}
   #adminDash .tablewrap table{min-width:100%}
   #adminDash .kpis{grid-template-columns:repeat(6,1fr)}
+}
+@media(min-width:1280px){
+  #pageSelect,#pageWork{max-width:1000px}
 }
 
 /* HEADER */
@@ -395,7 +399,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyJXSTUFzN6Qx512Tlg_VhmdG5kEAN4mCc28w3_Jt1D7x9mAOUbN1em9mVAGDQsNGJTeg/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbwajB-PMsDSCsUm5z_7COrLiyUW07BUc-62T59IMH4Fc0t6HobXwomEq6XZz8QgES8r9g/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
@@ -545,10 +549,12 @@ function getGPS(){
 /* ============ CAMERA ============ */
 async function openCamera(){
   const video=document.getElementById('video');
+  const cb=document.getElementById('camBtn'); const cbOld=busy(cb,'Opening Camera');
   // stop any existing stream before (re)opening — needed for flip
   if(ST.stream){ ST.stream.getTracks().forEach(t=>t.stop()); ST.stream=null; }
   try{
     ST.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:ST.facing}},audio:false});
+    done(cb,cbOld);
     video.srcObject=ST.stream; await video.play();
     video.style.display='block'; document.getElementById('camRow').style.display='flex';
     document.getElementById('flipBtn').style.display='inline-flex';
@@ -557,6 +563,7 @@ async function openCamera(){
     document.getElementById('camBtn').style.display='none';
     document.getElementById('preview').style.display='none';
   }catch(e){
+    done(cb,cbOld);
     // fallback: file input w/ capture
     const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.capture='environment';
     inp.onchange=()=>{ const f=inp.files[0]; if(!f)return; const r=new FileReader();
