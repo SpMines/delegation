@@ -32,6 +32,13 @@ h1,h2,h3,.step-h b,label.fl,.btn,.sec-h,.kpi span,.mrRow .st2,.st,.badge,.brand 
 .wrap label.fl{text-align:center}
 .wrap select,.wrap input[type=text],.wrap input[type=password]{text-align:center}
 .admin .wrap{max-width:1120px}
+/* DESKTOP: stretch to full width */
+@media(min-width:900px){
+  #pageSelect,#pageWork{max-width:620px}
+  #adminDash{max-width:100vw;width:100%;padding-left:40px;padding-right:40px}
+  #adminDash .tablewrap table{min-width:100%}
+  #adminDash .kpis{grid-template-columns:repeat(6,1fr)}
+}
 
 /* HEADER */
 header{
@@ -325,8 +332,11 @@ td a{color:var(--copper2)}
 
   <!-- dashboard -->
   <div id="adminDash" class="wrap admin-hide">
-    <div class="title" style="display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div><h1>Monitoring Dashboard</h1><p id="dashDate">—</p></div>
+    <div class="title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn ghost" style="width:auto;padding:8px 14px" onclick="showEmp()">←</button>
+        <div style="text-align:left"><h1>Monitoring Dashboard</h1><p id="dashDate">—</p></div>
+      </div>
       <button class="btn ghost" style="width:auto;padding:10px 16px" onclick="adminLogout()">Sign Out 👋</button>
     </div>
 
@@ -409,6 +419,11 @@ function toast(msg,type){
   setTimeout(()=>{ t.style.opacity=0; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),300); }, 3400);
 }
 
+/* ============ BUTTON LOADING ============ */
+function busy(btn,label){ if(!btn) return ''; const old=btn.innerHTML; btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span>'+(label?(' '+label):''); return old; }
+function done(btn,old){ if(!btn) return; btn.disabled=false; btn.innerHTML=old; }
+
 /* ============ CLOCK ============ */
 function tickClock(){
   const d=new Date();
@@ -458,12 +473,14 @@ function paintSlot(b,labelId,metaId,slot,deadline){
 /* PAGE NAV */
 function goWork(){
   if(!ST.emp){ toast('Select your name','err'); return; }
+  const btn=document.getElementById('continueBtn'); const old=busy(btn,'Opening');
   const name=document.getElementById('empSel').selectedOptions[0].textContent;
   document.getElementById('workName').textContent=name;
   document.getElementById('pageSelect').classList.add('admin-hide');
   document.getElementById('pageWork').classList.remove('admin-hide');
   window.scrollTo(0,0);
   refreshSubmit(); loadMyReport();
+  setTimeout(()=>done(btn,old),400);
 }
 function goSelect(){
   stopCam();
@@ -509,16 +526,17 @@ async function loadMyReport(){
 /* ============ GPS ============ */
 function getGPS(){
   const pill=document.getElementById('gpsPill');
-  if(!navigator.geolocation){ pill.textContent='Geolocation not supported on this device'; pill.className='pill err'; return; }
+  const btn=document.getElementById('gpsBtn'); const old=busy(btn,'Locating');
+  if(!navigator.geolocation){ pill.textContent='Geolocation not supported on this device'; pill.className='pill err'; done(btn,old); return; }
   pill.textContent='Requesting location…'; pill.className='pill';
   navigator.geolocation.getCurrentPosition(pos=>{
     const c=pos.coords;
     ST.gps={lat:c.latitude, lng:c.longitude, acc:Math.round(c.accuracy), locTime:new Date().toISOString()};
     pill.innerHTML='📍 Captured · ±'+ST.gps.acc+'m'; pill.className='pill ok';
     document.getElementById('gpsMap').innerHTML='<a target="_blank" href="https://www.google.com/maps?q='+c.latitude+','+c.longitude+'">View on Google Maps ↗</a>';
-    mark('h2',true); refreshSubmit();
+    mark('h2',true); refreshSubmit(); done(btn,old);
   }, err=>{
-    ST.gps=null; mark('h2',false); refreshSubmit();
+    ST.gps=null; mark('h2',false); refreshSubmit(); done(btn,old);
     pill.textContent='Location denied/failed: '+err.message; pill.className='pill err';
     toast('Location required to submit. Enable GPS permission.','err');
   }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
@@ -632,12 +650,13 @@ if(location.hash==='#admin') showAdmin();
 async function adminLogin(){
   const pwd=document.getElementById('admPwd').value;
   if(!pwd){ toast('Enter password','err'); return; }
+  const btn=document.querySelector('#adminLogin .btn.primary'); const old=busy(btn,'Signing In');
   try{
     const r=await api('adminLogin',{password:pwd});
-    if(!r.ok){ toast(r.error||'Login failed','err'); return; }
+    if(!r.ok){ toast(r.error||'Login failed','err'); done(btn,old); return; }
     localStorage.setItem('spmm_tok', r.token);
-    toast('Welcome, Admin','ok'); enterDash();
-  }catch(e){ toast(e.message,'err'); }
+    toast('Welcome, Admin','ok'); done(btn,old); enterDash();
+  }catch(e){ toast(e.message,'err'); done(btn,old); }
 }
 function adminLogout(){ localStorage.removeItem('spmm_tok');
   document.getElementById('adminDash').classList.add('admin-hide');
@@ -681,13 +700,14 @@ async function saveConfig(){
     Upload_Deadline:document.getElementById('cfgDeadline').value,
     Operational_Days:document.getElementById('cfgDays').value
   };
+  const btn=event&&event.target?event.target:null; const old=busy(btn,'Saving');
   try{
     const r=await api('adminSaveConfig',{token:tok(), config:cfg});
-    if(!r.ok){ toast(r.error||'Save failed','err'); return; }
+    if(!r.ok){ toast(r.error||'Save failed','err'); done(btn,old); return; }
     document.getElementById('cfgHint').textContent=r.preview;
-    toast('Settings saved','ok');
+    toast('Settings saved','ok'); done(btn,old);
     loadDash();
-  }catch(e){ toast(e.message,'err'); }
+  }catch(e){ toast(e.message,'err'); done(btn,old); }
 }
 
 async function loadDash(){
