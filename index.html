@@ -405,7 +405,7 @@ td a{color:var(--copper2)}
 /* ============ CONFIG: deployment URL auto-detected from this page ============ */
 // Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
 // localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxOuli0OHBe-lxlglveJ84gQUBgvcyNwUMRyrrSHlAfV4SCACM094wg4OD2TJtJjp96kA/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbznRGuUPrP4G5z5pGH2ilidMCzRj0W8rXxIebpSq2tc3YF0yTMbQ5R0DyWXt8LNZQhF0w/exec';
 const API = localStorage.getItem('spmm_api') || API_DEFAULT;
 
 async function api(action, payload){
