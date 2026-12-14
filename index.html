@@ -558,7 +558,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 // ?app=admin -> Admin Panel ; otherwise -> Employee app.
 // API: GAS fills <?= webAppUrl ?> when served by Apps Script. If this file is
 // hosted elsewhere (e.g. GitHub Pages), the template stays literal -> use fallback.
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbwhtXmxi236ZpbsVJTZ2Wp01RyiXqmsst6SYw4cAwLKTSWZVHpQrmvxJn67iVfFK1Xo2A/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbxMBhEP8heLfRdIHEWLXY-AsJJ5Ze-8PbNGFlhVehfNv9Kjy00a8tzCNnZPu8pJ350j9g/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -620,16 +620,24 @@ function updNet(){
 window.addEventListener('online',updNet); window.addEventListener('offline',updNet);
 
 // ============ LOGIN ============
-// Load roster into name dropdown.
+var ROSTER_KEY='spmm_roster';
+function fillRoster(list){
+  var sel=document.getElementById('li-name');
+  if(!list||!list.length){ sel.innerHTML='<option value="">No employees yet — ask admin</option>'; return; }
+  sel.innerHTML='<option value="">— Select your name —</option>';
+  list.forEach(function(e){ sel.innerHTML+='<option value="'+e.empId+'">'+e.name+'</option>'; });
+}
+// Load roster: show cached names INSTANTLY, refresh from server in background.
 function loadRoster(){
-  api('emp.roster',{}).then(function(j){
-    var sel=document.getElementById('li-name');
-    if(!j.roster.length){ sel.innerHTML='<option value="">No employees yet — ask admin</option>'; return; }
-    sel.innerHTML='<option value="">— Select your name —</option>';
-    j.roster.forEach(function(e){ sel.innerHTML+='<option value="'+e.empId+'">'+e.name+'</option>'; });
-  }).catch(function(e){
-    document.getElementById('li-name').innerHTML='<option value="">Could not load names</option>';
-  });
+  var cached=null;
+  try{ cached=JSON.parse(localStorage.getItem(ROSTER_KEY)||'null'); }catch(e){}
+  if(cached&&cached.length) fillRoster(cached);            // instant
+  // background refresh (no loader flash)
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'emp.roster',token:null,payload:{}})})
+    .then(function(r){return r.json();})
+    .then(function(j){ if(j.ok){ localStorage.setItem(ROSTER_KEY,JSON.stringify(j.roster)); fillRoster(j.roster); } })
+    .catch(function(){ if(!cached) document.getElementById('li-name').innerHTML='<option value="">Could not load names</option>'; });
 }
 // When name chosen, show its Employee Id.
 document.getElementById('li-name').addEventListener('change',function(){
@@ -642,7 +650,9 @@ document.getElementById('btn-login').onclick=function(){
   var id=document.getElementById('li-name').value;
   if(!id){toast('Select your name',true);return;}
   api('emp.login',{empId:id}).then(function(j){
-    localStorage.setItem(TOKEN_KEY,j.token); loadSession();
+    localStorage.setItem(TOKEN_KEY,j.token);
+    // login already returned full session data -> render directly, no 2nd call.
+    state.session=j; show('view-app'); tab('dash'); renderDash(j); updNet();
   }).catch(function(e){toast(e.message,true);});
 };
 document.getElementById('link-admin').onclick=function(e){
