@@ -359,7 +359,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 
     <div id="tab-dash">
       <div class="user-hero" id="user-greeting">
-        <h1>Hello User</h1>
+        <h1 id="user-greeting-title">Hello User</h1>
         <span id="user-greeting-sub">SP Mines Crusher Monitoring</span>
       </div>
 
@@ -747,7 +747,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 <div id="mount"></div>
 
 <script>
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbxiiw0D6QTlm3IRC1CnHkMKigPpwresmD0njCoXF8_J4VmDiMsS_bC0PUoWIX-QpzOnfw/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbxfL7ZY2M98Jbj7usGzHjQ81fBL-S8Kh23VXS-qYjFnKYtgUXnxKXBMSLF6bRk9lU6HZQ/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -1102,8 +1102,11 @@ function renderDash(j){
   var empId = String(p.empId||'').trim().toUpperCase();
   var todayKey = normDateKey(j.serverDate || j.date) || getIST().date;
 
+  // Dynamic User Name Greeting: "Hello <User Name>"
+  var greetTitle = document.getElementById('user-greeting-title');
+  if(greetTitle) greetTitle.textContent = 'Hello ' + (p.name || 'User');
   var greetSub = document.getElementById('user-greeting-sub');
-  if(greetSub) greetSub.textContent = p.name + (p.designation ? ' · ' + p.designation : '');
+  if(greetSub) greetSub.textContent = (p.empId || '') + (p.designation ? ' · ' + p.designation : '');
 
   document.getElementById('hdr-name').textContent=p.name;
   set('d-name',p.name); set('d-id',p.empId); set('d-desg',p.designation||'—');
@@ -1315,7 +1318,7 @@ document.getElementById('btn-submit').onclick=function(){
     }));
     writeCache(HIST_CACHE_KEY + '_' + empId, cachedHist);
 
-    // Stay on main dashboard (no extra page navigation) & show animated in-screen popup
+    // Stay on main dashboard & trigger animated in-screen popup
     tab('dash');
     if(state.session) renderDash(state.session);
     showUploadPopup({
