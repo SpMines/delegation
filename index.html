@@ -558,7 +558,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 // ?app=admin -> Admin Panel ; otherwise -> Employee app.
 // API: GAS fills <?= webAppUrl ?> when served by Apps Script. If this file is
 // hosted elsewhere (e.g. GitHub Pages), the template stays literal -> use fallback.
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbxMBhEP8heLfRdIHEWLXY-AsJJ5Ze-8PbNGFlhVehfNv9Kjy00a8tzCNnZPu8pJ350j9g/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbwQQbT3mPN4TwXouPqtc5So1Zh9VISBCXE0rN1tOUt_c5POxFruKDRAznb1ZBGVzkGPiA/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
