@@ -1,793 +1,1133 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Sp Mines &amp; Minerals · Hourly Photo Monitoring</title>
+<title>SP Mines And Minerals</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+
+/* ============ SP MINES — PREMIUM INDUSTRIAL (DARK + COPPER) ============ */
 :root{
   --black:#0d0d0f; --charcoal:#161619; --slate:#22232a; --slate2:#2c2d35;
   --copper:#b06a35; --copper2:#d08a4e; --beige:#d9c3a5;
-  --txt:#f4f2ee; --muted:#9b9690; --line:rgba(255,255,255,.08);
+  --txt:#f4f2ee; --muted:#9b9690; --line:rgba(255,255,255,.08); --card:#17181c;
   --ok:#2fa84f; --pend:#e23b2e; --late:#ef8a1c; --rej:#7f1d1d;
-  --card:#17181c;
+  --r:18px; --r-sm:13px;
+  /* aliases so legacy class rules keep working */
+  --ink:var(--txt); --sub:var(--muted); --bg:var(--black); --accent:var(--copper); --accent-ink:#fff;
+  --soft:var(--slate); --green:var(--ok); --red:var(--pend); --grey:var(--muted);
+  --sidebar:252px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{
-  font-family:'Jost',system-ui,sans-serif; background:
+body{font-family:'Jost',system-ui,Arial,sans-serif;color:var(--txt);font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  background:
     radial-gradient(1200px 600px at 80% -10%, rgba(176,106,53,.14), transparent 60%),
     radial-gradient(900px 500px at -10% 110%, rgba(176,106,53,.08), transparent 55%),
     var(--black);
-  color:var(--txt); min-height:100dvh; font-weight:400; letter-spacing:.2px;
-}
-/* Title Case feel ("Samm" style) on headings, labels, buttons, nav — NOT on data/times/urls */
-h1,h2,h3,.step-h b,label.fl,.btn,.sec-h,.kpi span,.mrRow .st2,.st,.badge,.brand b,.brand span,.atab{text-transform:capitalize}
-/* center-align whole webapp */
-.wrap{max-width:460px;margin:0 auto;padding:0 16px 40px;text-align:center}
-.wrap .title{text-align:center}
-.wrap label.fl{text-align:center}
-.wrap select,.wrap input[type=text],.wrap input[type=password]{text-align:center}
-.admin .wrap{max-width:1120px}
-/* DESKTOP: stretch to full width */
-@media(min-width:900px){
-  #pageSelect,#pageWork{max-width:900px}
-  #pageWork .card, #pageSelect .card{max-width:760px;margin-left:auto;margin-right:auto}
-  #adminDash{max-width:100%;width:100%;padding-left:40px;padding-right:40px}
-  #adminDash .tablewrap table{min-width:100%}
-  #adminDash .kpis{grid-template-columns:repeat(6,1fr)}
-}
-@media(min-width:1280px){
-  #pageSelect,#pageWork{max-width:1000px}
-}
-
-/* HEADER */
-header{
-  position:sticky;top:0;z-index:20;background:#000;border-bottom:3px solid var(--copper);
-}
-.hd{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
-.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--copper),var(--copper2));
-  display:grid;place-items:center;font-size:20px;flex:0 0 auto;box-shadow:0 4px 14px rgba(176,106,53,.4)}
-.brand b{font-size:16px;font-weight:700;letter-spacing:.6px;display:block;line-height:1.1}
-.brand span{font-size:11px;color:var(--beige);letter-spacing:2px;text-transform:uppercase}
-.clock{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.3}
-.clock b{color:var(--txt);font-weight:600;font-size:14px}
-
-/* SECTION TITLE */
-.title{padding:20px 2px 6px}
-.title h1{font-size:20px;font-weight:700;letter-spacing:.4px}
-.title p{color:var(--muted);font-size:13px;margin-top:2px}
-
-/* SLOT banner */
-.slot{margin-top:14px;background:linear-gradient(135deg,var(--charcoal),var(--slate));
-  border:1px solid var(--line);border-left:4px solid var(--copper);border-radius:16px;
-  padding:16px 18px;display:flex;align-items:center;gap:14px}
-.slot .big{font-size:26px;font-weight:800;letter-spacing:.5px}
-.slot .meta{font-size:12px;color:var(--muted);line-height:1.5}
-.slot .dot{width:10px;height:10px;border-radius:50%;margin-left:auto;background:var(--ok);box-shadow:0 0 0 4px rgba(47,168,79,.2)}
-.slot.closed .dot{background:var(--pend);box-shadow:0 0 0 4px rgba(226,59,46,.2)}
-
-/* STEPS */
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;
-  animation:cardIn .5s cubic-bezier(.16,1,.3,1) both}
+  background-attachment:fixed;}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:16px}
+a{color:var(--copper2)}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.step-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.step-n{width:26px;height:26px;border-radius:8px;background:var(--copper);color:#1a0f06;
-  font-weight:800;font-size:13px;display:grid;place-items:center;flex:0 0 auto}
-.step-h b{font-size:15px;font-weight:600}
-.step-h.done .step-n{background:var(--ok);color:#042a10}
-.step-h .tick{margin-left:auto;color:var(--ok);font-weight:700;font-size:13px;display:none}
-.step-h.done .tick{display:inline}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
 
-label.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.4px}
-select,input,button{font-family:inherit}
-select,input[type=text],input[type=password],input[type=date]{width:100%;padding:15px 16px;border-radius:14px;
-  border:1px solid var(--line);background:var(--slate);color:var(--txt);font-size:16px;outline:none;transition:.2s;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
-select:focus,input[type=text]:focus,input[type=password]:focus,input[type=date]:focus{
-  border-color:var(--copper);box-shadow:0 0 0 3px rgba(176,106,53,.22)}
-select:disabled{opacity:.5}
-input::placeholder{color:var(--muted);opacity:.7}
+/* ---- Header bar (employee topbar) ---- */
+.topbar{position:sticky;top:0;z-index:20;background:#000;color:var(--txt);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--copper)}
+.topbar .brandwrap{display:flex;align-items:center;gap:11px}
+.logo-tile{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--copper),var(--copper2));
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;
+  box-shadow:0 6px 18px rgba(176,106,53,.4)}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-weight:700;font-size:16px}
+.brand span{font-size:10px;color:var(--beige);text-transform:uppercase;letter-spacing:2px}
+.topbar .net{font-size:11px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--pend)}
+.hdr-clock{text-align:right;line-height:1.2}
+.hdr-clock b{font-size:15px;font-weight:700}
+.hdr-clock span{font-size:10px;color:var(--muted);display:block}
+.wrap{max-width:460px;margin:0 auto;padding:18px 16px 90px;text-align:center}
 
-.btn{width:100%;padding:15px;border:none;border-radius:13px;font-size:15px;font-weight:700;letter-spacing:.4px;
-  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.primary{background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;
-  box-shadow:0 8px 24px rgba(176,106,53,.35)}
-.btn.primary:active{transform:translateY(1px)}
-.btn.ghost{background:var(--slate2);color:var(--txt)}
+/* ---- Cards ---- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;margin-bottom:16px;text-align:left;animation:cardIn .5s cubic-bezier(.16,1,.3,1) both}
+.card h2{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--beige);margin-bottom:14px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:none}
+.row .k{color:var(--muted)} .row .v{font-weight:500;color:var(--txt)}
+
+/* ---- Buttons ---- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;border:none;border-radius:var(--r-sm);
+  padding:15px;font-size:16px;font-weight:700;letter-spacing:.3px;
+  box-shadow:0 8px 24px rgba(176,106,53,.35);transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.btn.half{width:auto;flex:1}
-.row2{display:flex;gap:10px;margin-top:12px}
+.btn.ghost{background:var(--slate2);color:var(--txt);box-shadow:none;font-weight:600}
+.btn.danger{background:linear-gradient(135deg,#a12a22,#7f1d1d);box-shadow:0 8px 24px rgba(127,29,29,.35)}
+.btn.big{padding:20px;font-size:18px}
+.btn.sm{padding:9px 14px;font-size:13px;width:auto;border-radius:11px}
+.btn-link{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:13px;padding:6px}
 
-/* GPS/photo status pills */
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 11px;border-radius:999px;
-  background:var(--slate);border:1px solid var(--line);color:var(--muted);margin-top:10px}
-.pill.ok{color:var(--ok);border-color:rgba(47,168,79,.4)}
-.pill.err{color:var(--pend);border-color:rgba(226,59,46,.4)}
+/* ---- Inputs ---- */
+.field{margin-bottom:14px;text-align:left}
+.field label{display:block;font-size:12px;color:var(--beige);margin-bottom:6px;font-weight:500}
+.field input,.field select{width:100%;padding:15px 16px;border:1px solid var(--line);border-radius:14px;
+  background:var(--slate);color:var(--txt);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px rgba(176,106,53,.22)}
+.field input[readonly]{background:var(--charcoal);color:var(--muted)}
 
-video,canvas,img.prev{width:100%;border-radius:12px;background:#000;margin-top:12px;display:none}
-.map{margin-top:8px;font-size:12px}
-.map a{color:var(--copper2)}
+/* ---- Login ---- */
+.login-screen{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:28px 22px;max-width:420px;margin:0 auto;text-align:center}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .mono{width:66px;height:66px;border-radius:18px;
+  background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;margin:0 auto 14px;
+  box-shadow:0 10px 30px rgba(176,106,53,.45)}
+.login-logo b{font-size:21px;font-weight:700;display:block}
+.login-logo span{font-size:11px;color:var(--beige);text-transform:uppercase;letter-spacing:2px}
 
-/* MY REPORT */
-.mrStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.mrStats .s{background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
-.mrStats .s b{font-size:20px;font-weight:800;display:block;line-height:1}
-.mrStats .s span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.mrStats .s.d b{color:var(--ok)} .mrStats .s.l b{color:var(--late)} .mrStats .s.p b{color:var(--pend)} .mrStats .s.r b{color:var(--copper2)}
-.mrList{display:flex;flex-direction:column;gap:8px}
-.mrRow{display:flex;align-items:center;gap:12px;background:var(--slate);border:1px solid var(--line);
-  border-left:4px solid var(--line);border-radius:12px;padding:11px 14px}
-.mrRow.Completed{border-left-color:var(--ok)} .mrRow.Late{border-left-color:var(--late)}
-.mrRow.Pending{border-left-color:var(--pend)} .mrRow.upcoming{border-left-color:var(--slate2);opacity:.6}
-.mrRow .slot{font-size:16px;font-weight:700;min-width:58px}
-.mrRow .info{font-size:11px;color:var(--muted);line-height:1.4}
-.mrRow .info a{color:var(--copper2)}
-.mrRow .st2{margin-left:auto;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
-.mrRow .st2.Completed{background:rgba(47,168,79,.16);color:var(--ok)}
-.mrRow .st2.Late{background:rgba(239,138,28,.16);color:var(--late)}
-.mrRow .st2.Pending{background:rgba(226,59,46,.16);color:var(--pend)}
-.mrRow .st2.upcoming{background:var(--slate2);color:var(--muted)}
+/* ---- Stat grid ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--slate);border:1px solid var(--line);border-radius:13px;padding:14px 6px;text-align:center}
+.stat .n{font-size:24px;font-weight:700;color:var(--txt)} .stat .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
 
-/* RESULT */
-.result{text-align:center;padding:26px 18px}
-.result .ic{font-size:46px;margin-bottom:8px}
-.result h2{font-size:20px;font-weight:700}
-.result p{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.6}
-.badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;margin-top:12px}
-.badge.Completed{background:rgba(47,168,79,.15);color:var(--ok)}
-.badge.Late{background:rgba(239,138,28,.15);color:var(--late)}
+/* ---- Status pills ---- */
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.b-ontime,.b-active{background:rgba(47,168,79,.16);color:var(--ok)}
+.b-late{background:rgba(239,138,28,.16);color:var(--late)}
+.b-missed{background:rgba(226,59,46,.16);color:var(--pend)}
+.b-pending{background:rgba(226,59,46,.16);color:var(--pend)}
+.b-inactive{background:rgba(127,29,29,.22);color:#e08b86}
+.slotlist{display:flex;flex-direction:column;gap:2px}
+.slotrow{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line)}
+.slotrow:last-child{border-bottom:none}
+.slotrow .t{font-weight:500;font-size:15px}
 
-/* footer */
-.foot{text-align:center;color:var(--muted);font-size:11px;letter-spacing:1px;margin-top:26px;text-transform:uppercase}
+/* ---- Countdown ---- */
+.count{text-align:center;padding:12px 0}
+.count .big{font-size:42px;font-weight:800;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--copper2),var(--beige));-webkit-background-clip:text;background-clip:text;color:transparent}
+.count .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 
-/* mode switch */
-.switch{text-align:center;margin-top:18px}
-.switch a{color:var(--muted);font-size:12px;text-decoration:none;border-bottom:1px dashed var(--line);padding-bottom:2px}
+/* ---- Camera ---- */
+.cam-wrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;margin-bottom:14px;border:1px solid var(--line)}
+.cam-wrap video,.cam-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.gps-line{font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px}
 
-/* TOAST */
-#toast{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
-.tst{background:var(--charcoal);border:1px solid var(--line);border-left:4px solid var(--copper);
-  padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6);
-  animation:slideIn .3s ease;max-width:300px}
-.tst.ok{border-left-color:var(--ok)} .tst.err{border-left-color:var(--pend)}
-@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+/* ---- Confirmation ---- */
+.confirm{text-align:center;padding:26px 16px}
+.confirm .tick{width:72px;height:72px;border-radius:50%;background:rgba(47,168,79,.16);color:var(--ok);
+  display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px}
+.confirm h3{font-size:18px;margin-bottom:16px;color:var(--txt)}
 
-/* ADMIN */
-.admin-hide{display:none}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;overflow:hidden}
-.kpi:after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--copper)}
-.kpi.k-done:after{background:var(--ok)} .kpi.k-pend:after{background:var(--pend)}
-.kpi.k-late:after{background:var(--late)} .kpi.k-rej:after{background:var(--rej)}
-.kpi b{font-size:30px;font-weight:800;display:block;line-height:1}
-.kpi span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:end}
-.filters .fg{flex:1;min-width:150px}
-.filters input[type=date]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--slate);color:var(--txt);font-family:inherit}
-.tablewrap{margin-top:16px;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
-th{background:#000;color:#fff;font-weight:600;text-align:left;padding:11px 12px;position:sticky;top:0;white-space:nowrap}
-td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}
-tr:nth-child(even) td{background:rgba(255,255,255,.015)}
-.st{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
-.st.Completed{background:rgba(47,168,79,.16);color:var(--ok)}
-.st.Pending{background:rgba(226,59,46,.16);color:var(--pend)}
-.st.Late{background:rgba(239,138,28,.16);color:var(--late)}
-.st.Rejected{background:rgba(127,29,29,.3);color:#ff8a8a}
-.st.none{background:var(--slate);color:var(--muted)}
-td a{color:var(--copper2)}
-.gridtbl td.cell{text-align:center}
-/* late employee: red name cell */
-.gridtbl td.emp-late{color:#ff6b6b;font-weight:700;background:rgba(226,59,46,.1);border-left:3px solid var(--pend)}
-.gridtbl td.emp-late:after{content:' ⚠';font-size:11px}
-.sec-h{font-size:14px;font-weight:700;letter-spacing:.5px;margin:22px 2px 6px;color:var(--beige);text-transform:uppercase}
+/* ---- Tab bar ---- */
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid var(--line);
+  display:flex;max-width:460px;margin:0 auto;z-index:20}
+.tabbar button{flex:1;background:none;border:none;padding:11px 0;font-size:11px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar button.active{color:var(--copper2);font-weight:700}
+.tabbar .ic{font-size:18px}
+.has-tabs{padding-bottom:80px}
 
-/* admin login */
-.login-box{max-width:380px;margin:60px auto 0;background:var(--card);border:1px solid var(--line);
-  border-radius:20px;padding:28px 24px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
-.login-box h2{font-size:20px;font-weight:700;margin-bottom:4px}
-.login-box p{color:var(--muted);font-size:13px;margin-bottom:18px}
-.login-box input{margin-bottom:14px}
+/* ---- Loading overlay ---- */
+#loader{position:fixed;inset:0;z-index:9999;background:rgba(13,13,15,.7);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .15s}
+#loader.on{opacity:1;pointer-events:all}
+.spinner{width:44px;height:44px;border:3px solid rgba(255,255,255,.12);border-top-color:var(--copper);
+  border-radius:50%;animation:spin .7s linear infinite}
 
-/* admin tabs */
-.atabs{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
-.atab{padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:var(--slate);
-  color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
-.atab.active{background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;border-color:transparent}
+/* ---- Toast (glass, top-right) ---- */
+#toast{position:fixed;top:18px;right:16px;left:auto;transform:none;z-index:10001;
+  background:rgba(22,22,25,.92);backdrop-filter:blur(10px);color:var(--txt);
+  padding:13px 18px;border-radius:12px;font-size:14px;max-width:88vw;border-left:4px solid var(--copper);
+  box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:all .3s;text-align:left}
+#toast.on{opacity:1;animation:slideIn .3s ease both}
+#toast.err{border-left-color:var(--pend)}
+#toast.ok{border-left-color:var(--ok)}
 
-/* floating admin logo */
-#adminFab{position:fixed;bottom:22px;right:22px;z-index:500;width:54px;height:54px;border-radius:50%;
-  border:2px solid rgba(255,255,255,.15);background:linear-gradient(135deg,var(--copper),var(--copper2));
-  color:#fff;font-size:24px;cursor:pointer;box-shadow:0 10px 30px rgba(176,106,53,.5);
-  display:grid;place-items:center;transition:transform .2s}
-#adminFab:hover{transform:scale(1.08)}
-#adminFab:active{transform:scale(.95)}
+/* ---- Install banner ---- */
+.note{background:var(--slate);border:1px dashed var(--line);border-radius:13px;padding:14px;font-size:13px;color:var(--muted)}
+.note b{color:var(--beige)}
 
-.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
+/* ---- Floating action button ---- */
+.fab{position:fixed;bottom:92px;right:18px;width:54px;height:54px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;font-size:24px;z-index:25;
+  box-shadow:0 10px 26px rgba(176,106,53,.5);transition:transform .15s}
+.fab:hover{transform:scale(1.08)}
+
+/* ============ ADMIN LAYOUT ============ */
+#modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .15s;padding:16px}
+#modal.on{opacity:1;pointer-events:all}
+.modal-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);width:460px;max-width:92vw;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:cardIn .35s cubic-bezier(.16,1,.3,1) both}
+.modal-head{background:#000;color:var(--txt);padding:16px 20px;font-weight:700;font-size:15px;border-bottom:3px solid var(--copper)}
+.modal-body{padding:20px}
+.modal-foot{padding:0 20px 20px;display:flex;gap:10px;justify-content:flex-end}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth .card{width:420px;max-width:94vw}
+.auth-logo{text-align:center;margin-bottom:20px}
+.auth-logo .mono{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:23px;margin:0 auto 12px;box-shadow:0 10px 30px rgba(176,106,53,.45)}
+.auth-logo b{font-size:19px} .auth-logo span{display:block;font-size:11px;color:var(--beige);text-transform:uppercase;letter-spacing:2px}
+
+#app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);background:#000;color:var(--txt);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:30;border-right:1px solid var(--line)}
+.sidebar .logo{padding:20px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)}
+.sidebar .logo .mono{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 6px 18px rgba(176,106,53,.4)}
+.sidebar .logo b{font-size:15px}.sidebar .logo span{font-size:10px;color:var(--beige);text-transform:uppercase;letter-spacing:2px;display:block}
+.nav{flex:1;padding:12px 10px}
+.nav button{width:100%;text-align:left;background:none;border:none;color:var(--muted);padding:12px 14px;
+  border-radius:11px;font-size:14px;font-weight:500;margin-bottom:3px;display:flex;align-items:center;gap:10px}
+.nav button.active{background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(176,106,53,.35)}
+.nav button:hover:not(.active){background:var(--slate2);color:var(--txt)}
+.sidebar .foot{padding:14px}
+.main{margin-left:var(--sidebar);flex:1;padding:24px 28px;max-width:100%}
+.main-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.main-head h1{font-size:22px;font-weight:700}
+.hamb{display:none}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;animation:cardIn .5s cubic-bezier(.16,1,.3,1) both}
+.kpi .n{font-size:28px;font-weight:800;color:var(--txt)} .kpi .l{font-size:11px;color:var(--beige);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.kpi.good .n{color:var(--ok)} .kpi.bad .n{color:var(--pend)}
+
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:#000;color:var(--txt);text-align:left;padding:12px 14px;font-weight:600;font-size:12px;letter-spacing:.3px;white-space:nowrap;border-bottom:2px solid var(--copper)}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--txt)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+tbody tr:hover{background:rgba(176,106,53,.08)}
+.actions-cell{display:flex;gap:6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.toolbar input,.toolbar select{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--slate);color:var(--txt)}
+.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--copper)}
+.toolbar .grow{flex:1;min-width:160px}
+.muted{color:var(--muted);font-size:13px}
+.linka{color:var(--copper2);text-decoration:underline;font-size:13px}
+
+@media(min-width:900px){ .wrap{max-width:760px} }
+@media(min-width:1280px){ .wrap{max-width:1000px} }
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:16px}
+  .hamb{display:inline-flex}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
+
+<template id="tpl-employee">
+<!-- Loading overlay -->
+<div id="loader"><div class="spinner"></div></div>
 <div id="toast"></div>
 
-<!-- =================== EMPLOYEE APP =================== -->
-<div id="empApp">
-  <header><div class="hd">
-    <div class="logo">⛏</div>
-    <div class="brand"><b>Sp Mines &amp; Minerals</b><span>Crusher Plant</span></div>
-    <div class="clock"><b id="clkTime">--:--</b><div id="clkDate">—</div></div>
-  </div></header>
-
-  <!-- ===== PAGE 1: SELECT EMPLOYEE ===== -->
-  <div class="wrap" id="pageSelect">
-    <div class="title">
-      <h1>Hourly Work Update</h1>
-      <p>Select your name to begin.</p>
-    </div>
-
-    <div class="slot" id="slotBanner">
-      <div>
-        <div class="big" id="slotLabel">—</div>
-        <div class="meta" id="slotMeta">Checking slot…</div>
-      </div>
-      <div class="dot"></div>
-    </div>
-
-    <div class="card">
-      <div class="step-h" id="h1"><div class="step-n">1</div><b>Who are you?</b><span class="tick">✓</span></div>
-      <label class="fl">Employee</label>
-      <select id="empSel"><option value="">Loading employees…</option></select>
-      <button class="btn primary" id="continueBtn" style="margin-top:16px" onclick="goWork()" disabled>Continue →</button>
-    </div>
-
-    <div class="foot">Sp Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vEmp">1.0.0</span></div>
+<!-- ============ LOGIN ============ -->
+<div id="view-login" class="login-screen">
+  <div class="login-logo">
+    <div class="mono">SP</div>
+    <b>SP Mines And Minerals</b>
+    <span>Crusher Monitoring</span>
   </div>
-
-  <!-- ===== PAGE 2: WORK (report + capture) ===== -->
-  <div class="wrap admin-hide" id="pageWork">
-    <div class="title" style="display:flex;align-items:center;gap:10px">
-      <button class="btn ghost" style="width:auto;padding:8px 14px" onclick="goSelect()">←</button>
-      <div><h1 id="workName">—</h1><p>Capture your work photo for the current hour.</p></div>
+  <div class="card">
+    <div class="field">
+      <label>Select Your Name</label>
+      <select id="li-name"><option value="">Loading names…</option></select>
     </div>
-
-    <div class="slot" id="slotBanner2">
-      <div><div class="big" id="slotLabel2">—</div><div class="meta" id="slotMeta2">—</div></div>
-      <div class="dot"></div>
+    <div class="field" id="idshow" style="display:none">
+      <label>Employee Id</label>
+      <input id="li-id" readonly style="background:var(--soft)">
     </div>
-
-    <!-- DONE BANNER (shown if already uploaded this hour) -->
-    <div class="card admin-hide" id="doneCard">
-      <div class="result">
-        <div class="ic">✅</div>
-        <h2 id="doneTitle">Done!</h2>
-        <p id="doneMsg"></p>
-        <div class="badge Completed">Completed</div>
-        <div style="margin-top:16px"><button class="btn ghost" onclick="loadHour()">↻ Refresh</button></div>
-      </div>
-    </div>
-
-    <!-- CAPTURE BLOCK (shown if NOT uploaded this hour) -->
-    <div id="captureBlock">
-    <!-- GPS -->
-    <div class="card">
-      <div class="step-h" id="h2"><div class="step-n">1</div><b>Share location (GPS)</b><span class="tick">✓</span></div>
-      <button class="btn ghost" id="gpsBtn" onclick="getGPS()">📍 Capture my location</button>
-      <div id="gpsPill" class="pill">Location not captured yet</div>
-      <div class="map" id="gpsMap"></div>
-    </div>
-
-    <!-- PHOTO -->
-    <div class="card">
-      <div class="step-h" id="h3"><div class="step-n">2</div><b>Take work photo</b><span class="tick">✓</span></div>
-      <button class="btn ghost" id="camBtn" onclick="openCamera()">📷 Open camera</button>
-      <video id="video" playsinline></video>
-      <canvas id="canvas"></canvas>
-      <img id="preview" class="prev" alt="preview">
-      <div class="row2" id="camRow" style="display:none">
-        <button class="btn ghost" id="flipBtn" style="flex:0 0 auto;width:auto;padding:14px 16px;display:none" onclick="flipCamera()">🔄</button>
-        <button class="btn ghost half" onclick="retake()">↻ Retake</button>
-        <button class="btn primary half" onclick="capture()">✓ Capture</button>
-      </div>
-      <div id="photoPill" class="pill">No photo yet</div>
-    </div>
-
-    <!-- SUBMIT -->
-    <div class="card">
-      <div class="step-h"><div class="step-n">3</div><b>Submit</b></div>
-      <button class="btn primary" id="subBtn" onclick="submitAll()" disabled>Submit Update ⚡</button>
-      <div class="pill" id="subHint">Capture location + photo to enable submit</div>
-    </div>
-    </div><!-- /captureBlock -->
-
-    <!-- RESULT -->
-    <div class="card admin-hide" id="resultCard">
-      <div class="result">
-        <div class="ic" id="resIc">✅</div>
-        <h2 id="resTitle">Submitted</h2>
-        <p id="resMsg"></p>
-        <div class="badge Completed" id="resBadge">Completed</div>
-        <div style="margin-top:18px"><button class="btn ghost" onclick="resetForm()">+ New Update</button></div>
-      </div>
-    </div>
-
-    <div class="foot">Sp Mines &amp; Minerals · Hourly Photo Monitoring · v1.0.0</div>
+    <button class="btn" id="btn-login">Sign In ⚡</button>
   </div>
-
-  <!-- floating admin logo (bottom-right) -->
-  <button id="adminFab" onclick="showAdmin()" title="Admin">⛏</button>
+  <button class="btn-link" id="btn-install-help">How to install this app</button>
+  <div style="text-align:center;margin-top:22px">
+    <a class="btn-link" id="link-admin" href="#" style="font-size:12px;color:var(--sub)">Admin Panel &rarr;</a>
+  </div>
 </div>
 
-<!-- =================== ADMIN APP =================== -->
-<div id="adminApp" class="admin admin-hide">
-  <header><div class="hd">
-    <div class="logo">⛏</div>
-    <div class="brand"><b>Sp Mines &amp; Minerals</b><span>Admin Monitoring</span></div>
-    <div class="clock"><b id="aClkTime">--:--</b><div id="aClkDate">—</div></div>
-  </div></header>
-
-  <!-- login -->
-  <div id="adminLogin" class="wrap">
-    <div class="login-box">
-      <h2>Admin Sign In</h2>
-      <p>Restricted — monitoring dashboard access.</p>
-      <input type="password" id="admPwd" placeholder="Admin password" onkeydown="if(event.key==='Enter')adminLogin()">
-      <button class="btn primary" onclick="adminLogin()">Sign In ⚡</button>
-      <div class="switch" style="margin-top:16px"><a href="#" onclick="showEmp()">← Back to employee app</a></div>
+<!-- ============ MAIN APP ============ -->
+<div id="view-app" class="hidden">
+  <div class="topbar">
+    <div class="brandwrap">
+      <div class="logo-tile">SP</div>
+      <div class="brand"><b>SP Mines</b><span id="hdr-name">Crusher Monitoring</span></div>
+    </div>
+    <div class="hdr-clock"><b id="clk-time">--:--</b><span id="clk-date">—</span>
+      <span class="net" style="justify-content:flex-end;margin-top:2px"><span class="dot" id="netdot"></span><span id="nettxt">Online</span></span>
     </div>
   </div>
 
-  <!-- dashboard -->
-  <div id="adminDash" class="wrap admin-hide">
-    <div class="title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="btn ghost" style="width:auto;padding:8px 14px" onclick="showEmp()">←</button>
-        <div style="text-align:left"><h1>Monitoring Dashboard</h1><p id="dashDate">—</p></div>
+  <div class="wrap has-tabs">
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dash">
+      <div class="card">
+        <h2>Employee</h2>
+        <div class="row"><span class="k">Name</span><span class="v" id="d-name">—</span></div>
+        <div class="row"><span class="k">Employee Id</span><span class="v" id="d-id">—</span></div>
+        <div class="row"><span class="k">Designation</span><span class="v" id="d-desg">—</span></div>
+        <div class="row"><span class="k">Date</span><span class="v" id="d-date">—</span></div>
+        <div class="row"><span class="k">Working Hours</span><span class="v" id="d-hours">—</span></div>
       </div>
-      <button class="btn ghost" style="width:auto;padding:10px 16px" onclick="adminLogout()">Sign Out 👋</button>
+
+      <div class="card">
+        <h2>Today's Progress</h2>
+        <div class="stats">
+          <div class="stat"><div class="n" id="s-ontime">0</div><div class="l">On Time</div></div>
+          <div class="stat"><div class="n" id="s-late">0</div><div class="l">Late</div></div>
+          <div class="stat"><div class="n" id="s-missed">0</div><div class="l">Missed</div></div>
+          <div class="stat"><div class="n" id="s-pending">0</div><div class="l">Pending</div></div>
+        </div>
+      </div>
+
+      <div class="card" id="card-slot">
+        <h2>Next / Current Slot</h2>
+        <div class="count">
+          <div class="big" id="cd-time">—</div>
+          <div class="lbl" id="cd-label">Checking schedule…</div>
+        </div>
+        <button class="btn big" id="btn-capture" disabled>Capture Photo</button>
+      </div>
+
+      <div class="card">
+        <h2>Today's Slots</h2>
+        <div class="slotlist" id="slotlist"></div>
+      </div>
     </div>
 
-    <!-- admin tabs -->
-    <div class="atabs">
-      <button class="atab active" data-t="monitor" onclick="adminTab('monitor')">Monitor</button>
-      <button class="atab" data-t="settings" onclick="adminTab('settings')">Settings</button>
+    <!-- CAMERA TAB -->
+    <div id="tab-cam" class="hidden">
+      <div class="card">
+        <h2 id="cam-title">Capture Photo</h2>
+        <div class="cam-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <img id="preview" class="hidden" alt="preview">
+        </div>
+        <div class="gps-line" id="gps-line">Locating…</div>
+        <button class="btn" id="btn-shoot">Take Photo</button>
+        <div id="cam-actions" class="hidden" style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn ghost" id="btn-retake" style="flex:1">Retake</button>
+          <button class="btn" id="btn-submit" style="flex:1">Submit ⚡</button>
+        </div>
+        <button class="btn-link" id="btn-cam-back" style="width:100%;margin-top:10px">Cancel</button>
+      </div>
+      <canvas id="canvas" class="hidden"></canvas>
     </div>
 
-    <!-- MONITOR TAB -->
-    <div id="tabMonitor">
+    <!-- CONFIRMATION TAB -->
+    <div id="tab-confirm" class="hidden">
+      <div class="card confirm">
+        <div class="tick">&#10003;</div>
+        <h3>PHOTO SUBMITTED SUCCESSFULLY</h3>
+        <div style="text-align:left">
+          <div class="row"><span class="k">Scheduled Time</span><span class="v" id="c-sched">—</span></div>
+          <div class="row"><span class="k">Actual Upload Time</span><span class="v" id="c-upload">—</span></div>
+          <div class="row"><span class="k">Submission Status</span><span class="v" id="c-status">—</span></div>
+          <div class="row"><span class="k">GPS Status</span><span class="v" id="c-gps">—</span></div>
+        </div>
+        <button class="btn" id="btn-confirm-ok" style="margin-top:18px">Back to Dashboard</button>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="tab-hist" class="hidden">
+      <div class="card">
+        <h2>Submission History</h2>
+        <div class="slotlist" id="histlist"><div class="row"><span class="k">Loading…</span></div></div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="hidden">
+      <div class="card">
+        <h2>Profile</h2>
+        <div class="row"><span class="k">Name</span><span class="v" id="p-name">—</span></div>
+        <div class="row"><span class="k">Employee Id</span><span class="v" id="p-id">—</span></div>
+        <div class="row"><span class="k">Designation</span><span class="v" id="p-desg">—</span></div>
+        <div class="row"><span class="k">Mobile Number</span><span class="v" id="p-mob">—</span></div>
+        <div class="row"><span class="k">Joining Date</span><span class="v" id="p-join">—</span></div>
+      </div>
+      <div class="card">
+        <h2>Install App</h2>
+        <div class="note" id="install-note">
+          <b>Android:</b> tap menu → <b>Add to Home screen</b>.<br>
+          <b>iPhone:</b> Safari → <b>Share</b> → <b>Add To Home Screen</b>.
+        </div>
+      </div>
+      <button class="btn ghost" id="btn-logout">Log Out</button>
+    </div>
+
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tabbar">
+    <button data-tab="dash" class="active"><span class="ic">&#9632;</span>Dashboard</button>
+    <button data-tab="hist"><span class="ic">&#9776;</span>History</button>
+    <button data-tab="profile"><span class="ic">&#9679;</span>Profile</button>
+  </div>
+</div>
+</template>
+
+<template id="tpl-admin">
+<div id="loader"><div class="spinner"></div></div>
+<div id="toast"></div>
+<div id="modal"><div class="modal-box">
+  <div class="modal-head" id="modal-title">Title</div>
+  <div class="modal-body" id="modal-body"></div>
+  <div class="modal-foot" id="modal-foot"></div>
+</div></div>
+
+<!-- ============ AUTH (login / first-time setup) ============ -->
+<div id="view-auth" class="auth">
+  <div class="card">
+    <div class="auth-logo"><div class="mono">SP</div><b>SP Mines Admin</b><span id="auth-sub">Admin Panel</span></div>
+
+    <div id="form-login">
+      <div class="field"><label>Admin Id</label><input id="ai-id" placeholder="admin"></div>
+      <div class="field"><label>Password</label><input id="ai-pw" type="password" placeholder="••••••"></div>
+      <button class="btn" id="btn-admin-login" style="width:100%">Sign In ⚡</button>
+    </div>
+
+    <div id="form-setup" class="hidden">
+      <p class="muted" style="margin-bottom:14px">No admin exists yet. Create the first admin account.</p>
+      <div class="field"><label>Admin Id</label><input id="su-id" placeholder="admin"></div>
+      <div class="field"><label>Admin Name</label><input id="su-name" placeholder="Full name"></div>
+      <div class="field"><label>Password (min 6 chars)</label><input id="su-pw" type="password"></div>
+      <button class="btn" id="btn-admin-setup" style="width:100%">Create Admin ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mono">SP</div><div><b>SP Mines</b><span>Admin Panel</span></div></div>
+    <nav class="nav">
+      <button data-page="dash" class="active">&#9632; Dashboard</button>
+      <button data-page="emps">&#9776; Employees</button>
+      <button data-page="reports">&#9636; Reports</button>
+      <button data-page="hours">&#9719; Working Hours</button>
+      <button data-page="audit">&#9873; Audit Log</button>
+    </nav>
+    <div class="foot"><button class="btn ghost" id="btn-admin-logout" style="width:100%">Log Out</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="main-head">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn ghost sm hamb" id="hamb">&#9776;</button>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div class="muted" id="whoami">—</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="page-dash">
+      <div class="toolbar">
+        <span class="muted">Date</span>
+        <input type="date" id="dash-date">
+        <button class="btn sm" id="btn-dash-refresh">Refresh</button>
+        <span class="muted" id="dash-sched"></span>
+      </div>
       <div class="kpis" id="kpis"></div>
-
-      <div class="filters">
-        <div class="fg"><label class="fl">Date</label><input type="date" id="fDate" onchange="loadDash()"></div>
-        <div class="fg"><label class="fl">Employee</label><select id="fEmp" onchange="loadRecords()"><option value="">All Employees</option></select></div>
-        <button class="btn ghost" style="width:auto;padding:12px 18px" onclick="exportCSV()">⬇ Export CSV</button>
+      <div class="card">
+        <h2>Employee-wise Summary (selected date)</h2>
+        <div class="tablewrap"><table id="tbl-empsum"><thead><tr>
+          <th>Employee Id</th><th>Employee Name</th><th>Expected</th><th>On Time</th><th>Late</th><th>Missed</th><th>Compliance</th>
+        </tr></thead><tbody></tbody></table></div>
       </div>
+      <div class="card">
+        <h2>Recent Submission Activity</h2>
+        <div class="tablewrap"><table id="tbl-recent"><thead><tr>
+          <th>Date</th><th>Employee Id</th><th>Employee Name</th><th>Scheduled Time</th><th>Actual Upload Time</th><th>Submission Status</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
 
-      <div class="sec-h">Hourly Status Matrix</div>
-      <div class="tablewrap"><table class="gridtbl" id="gridTbl"><thead></thead><tbody></tbody></table></div>
-
-      <div class="sec-h">Submission Records</div>
-      <div class="tablewrap"><table id="recTbl"><thead><tr>
-        <th>Request ID</th><th>Employee</th><th>Slot</th><th>Req Time</th><th>Upload Time</th>
-        <th>Delay (min)</th><th>Status</th><th>GPS Acc</th><th>Photo</th><th>Location</th>
+    <!-- EMPLOYEES -->
+    <section id="page-emps" class="hidden">
+      <div class="toolbar">
+        <input class="grow" id="emp-search" placeholder="Search Employee Id, name, mobile…">
+        <select id="emp-filter"><option value="">All</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+        <button class="btn sm" id="btn-emp-search">Search</button>
+        <button class="btn sm" id="btn-emp-add">Add Employee</button>
+      </div>
+      <div class="tablewrap"><table id="tbl-emps"><thead><tr>
+        <th>Employee Id</th><th>Employee Name</th><th>Designation</th><th>Mobile Number</th><th>Joining Date</th><th>Status</th><th>Actions</th>
       </tr></thead><tbody></tbody></table></div>
-    </div>
+    </section>
 
-    <!-- SETTINGS TAB -->
-    <div id="tabSettings" class="admin-hide">
-      <div class="sec-h">Organisation Settings</div>
-      <div class="card" style="text-align:left;max-width:480px;margin:0 auto">
-        <label class="fl">Company Name</label>
-        <input type="text" id="cfgCompany" placeholder="SP Mines &amp; Minerals">
-        <div class="row2" style="margin-top:12px">
-          <div style="flex:1"><label class="fl">Shift Start</label><input type="text" id="cfgStart" placeholder="22:00"></div>
-          <div style="flex:1"><label class="fl">Shift End</label><input type="text" id="cfgEnd" placeholder="07:00"></div>
+    <!-- REPORTS -->
+    <section id="page-reports" class="hidden">
+      <div class="card">
+        <h2>Report Filters</h2>
+        <div class="toolbar">
+          <select id="r-type">
+            <option value="custom">Custom Date Range</option>
+            <option value="daily">All Employees Daily</option>
+            <option value="monthly">Monthly</option>
+            <option value="individual">Individual Employee</option>
+            <option value="missed">Missed Submission</option>
+            <option value="late">Late Submission</option>
+          </select>
+          <select id="r-emp"><option value="">All Employees</option></select>
+          <input type="date" id="r-from"><span class="muted">to</span><input type="date" id="r-to">
+          <select id="r-status"><option value="">Any Status</option><option>On Time</option><option>Late</option><option>Missed</option><option>Pending</option></select>
+          <button class="btn sm" id="btn-run-report">Run</button>
+          <button class="btn sm ghost" id="btn-dl-csv">Download CSV</button>
         </div>
-        <div class="row2" style="margin-top:12px">
-          <div style="flex:1"><label class="fl">Interval (min)</label><input type="text" id="cfgInterval" placeholder="60"></div>
-          <div style="flex:1"><label class="fl">Deadline (min)</label><input type="text" id="cfgDeadline" placeholder="15"></div>
-        </div>
-        <label class="fl" style="margin-top:12px">Working Days</label>
-        <input type="text" id="cfgDays" placeholder="Mon,Tue,Wed,Thu,Fri,Sat">
-        <div class="pill" id="cfgHint" style="margin-top:12px">Times are 24-hour. End before Start = overnight (night shift).</div>
-        <button class="btn primary" style="margin-top:16px" onclick="saveConfig()">Save Settings 💾</button>
+        <div class="muted" id="report-count"></div>
       </div>
-    </div>
+      <div class="tablewrap"><table id="tbl-report"><thead><tr>
+        <th>Date</th><th>Employee Id</th><th>Employee Name</th><th>Scheduled Time</th><th>Actual Upload Time</th><th>Submission Status</th><th>Photo</th><th>Gps Location</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
 
-    <div class="foot">Sp Mines &amp; Minerals · Hourly Photo Monitoring · v<span id="vAdm">1.0.0</span></div>
-  </div>
+    <!-- WORKING HOURS -->
+    <section id="page-hours" class="hidden">
+      <div class="card" style="max-width:640px">
+        <h2>Working Hours Configuration</h2>
+        <div class="grid2">
+          <div class="field"><label>Working Start Time</label><input type="time" id="h-start"></div>
+          <div class="field"><label>Working End Time</label><input type="time" id="h-end"></div>
+          <div class="field"><label>Submission Interval (minutes)</label><input type="number" id="h-interval" min="1"></div>
+          <div class="field"><label>Submission Window (minutes)</label><input type="number" id="h-window" min="1"></div>
+          <div class="field"><label>Allow Late Upload</label><select id="h-late"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label>Late Upload Deadline (HH:mm, blank = end)</label><input type="time" id="h-latededline"></div>
+          <div class="field"><label>Working Days</label><input id="h-days" placeholder="Mon,Tue,Wed,Thu,Fri,Sat"></div>
+          <div class="field"><label>Monitoring Enabled</label><select id="h-mon"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label>Gps Required</label><select id="h-gps"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label>Gps Accuracy Threshold (m, 0=off)</label><input type="number" id="h-gpsth" min="0"></div>
+          <div class="field"><label>Effective Date</label><input type="date" id="h-eff"></div>
+        </div>
+        <button class="btn" id="btn-save-hours" style="margin-top:8px">Save Settings 💾</button>
+        <p class="muted" style="margin-top:10px">Changes apply from the effective date forward. Old records are never recalculated.</p>
+      </div>
+      <div class="card">
+        <h2>Schedule History</h2>
+        <div class="tablewrap"><table id="tbl-schedhist"><thead><tr>
+          <th>Effective Date</th><th>Start</th><th>End</th><th>Interval</th><th>Window</th><th>Allow Late</th><th>Created By</th><th>Created At</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- AUDIT -->
+    <section id="page-audit" class="hidden">
+      <div class="tablewrap"><table id="tbl-audit"><thead><tr>
+        <th>Timestamp</th><th>Admin Id</th><th>Action</th><th>Target Employee Id</th><th>Previous Value</th><th>New Value</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+  </main>
 </div>
+</template>
+
+<div id="mount"></div>
 
 <script>
-/* ============ CONFIG: deployment URL auto-detected from this page ============ */
-// Hardcoded /exec so the app works when hosted anywhere (GitHub Pages, etc).
-// localStorage override survives re-deploys — set spmm_api in console to switch.
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbznRGuUPrP4G5z5pGH2ilidMCzRj0W8rXxIebpSq2tc3YF0yTMbQ5R0DyWXt8LNZQhF0w/exec';
-const API = localStorage.getItem('spmm_api') || API_DEFAULT;
+// ======== APP ROUTER: one HTML, two apps ========
+// ?app=admin -> Admin Panel ; otherwise -> Employee app.
+// API: GAS fills <?= webAppUrl ?> when served by Apps Script. If this file is
+// hosted elsewhere (e.g. GitHub Pages), the template stays literal -> use fallback.
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbwk0y_KS9nEe3wji7jBHXADP_kvmPICMZX4GPpBMDMuR_LfIPGKxmWOHNyKBU2sAz0gyw/exec";
+var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
+(function(){
+  var injected="<?= appMode ?>";
+  var params=new URLSearchParams(location.search);
+  var mode=(injected==='admin'||injected==='employee')?injected:((params.get('app')==='admin')?'admin':'employee');
+  var tpl=document.getElementById(mode==='admin'?'tpl-admin':'tpl-employee');
+  document.getElementById('mount').appendChild(tpl.content.cloneNode(true));
+  document.title = mode==='admin' ? 'SP Mines Admin Panel' : 'SP Mines Employee';
+  if(mode==='admin') initAdminApp(); else initEmployeeApp();
+})();
 
-async function api(action, payload){
-  const body = Object.assign({action:action}, payload||{});
-  const res = await fetch(API, {
+function initEmployeeApp(){
+
+// ============ CONFIG ============
+var API = "<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
+var TOKEN_KEY = 'spmm_emp_token';
+var state = { session:null, stream:null, lastPhoto:null, gps:null, countdownTimer:null };
+
+// ============ LOADING OVERLAY (every click) ============
+var _busy = 0;
+function showLoader(){ _busy++; document.getElementById('loader').classList.add('on'); }
+function hideLoader(){ _busy=Math.max(0,_busy-1); if(_busy===0) document.getElementById('loader').classList.remove('on'); }
+
+// ============ API (text/plain to dodge CORS preflight) ============
+function api(action, payload){
+  showLoader();
+  return fetch(API, {
     method:'POST',
     headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(body)
+    body:JSON.stringify({action:action, token:localStorage.getItem(TOKEN_KEY)||null, payload:payload||{}})
+  }).then(function(r){return r.json();})
+    .then(function(j){ hideLoader(); if(!j.ok) throw new Error(j.error||'Request failed'); return j; })
+    .catch(function(e){ hideLoader(); throw e; });
+}
+
+// ============ TOAST ============
+function toast(msg, isErr){
+  var t=document.getElementById('toast'); t.textContent=msg;
+  t.className='on'+(isErr?' err':''); setTimeout(function(){t.className=isErr?'err':'';},2600);
+}
+
+// ============ VIEW SWITCH ============
+function show(id){ ['view-login','view-app'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id);}); }
+function tab(name){
+  ['dash','cam','confirm','hist','profile'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('hidden',t!==name);
   });
-  const txt = await res.text();
-  let j; try{ j=JSON.parse(txt); }catch(e){ throw new Error('Bad server response (check deployment access = Anyone).'); }
-  return j;
+  document.querySelectorAll('.tabbar button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab')===name);
+  });
 }
 
-/* ============ TOASTS ============ */
-function toast(msg,type){
-  const t=document.createElement('div');
-  t.className='tst '+(type||'');
-  t.textContent=msg;
-  document.getElementById('toast').appendChild(t);
-  setTimeout(()=>{ t.style.opacity=0; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),300); }, 3400);
+// ============ NETWORK STATUS ============
+function updNet(){
+  var on=navigator.onLine;
+  document.getElementById('netdot').className='dot'+(on?'':' off');
+  document.getElementById('nettxt').textContent=on?'Online':'Offline';
+}
+window.addEventListener('online',updNet); window.addEventListener('offline',updNet);
+
+// ============ LOGIN ============
+// Load roster into name dropdown.
+function loadRoster(){
+  api('emp.roster',{}).then(function(j){
+    var sel=document.getElementById('li-name');
+    if(!j.roster.length){ sel.innerHTML='<option value="">No employees yet — ask admin</option>'; return; }
+    sel.innerHTML='<option value="">— Select your name —</option>';
+    j.roster.forEach(function(e){ sel.innerHTML+='<option value="'+e.empId+'">'+e.name+'</option>'; });
+  }).catch(function(e){
+    document.getElementById('li-name').innerHTML='<option value="">Could not load names</option>';
+  });
+}
+// When name chosen, show its Employee Id.
+document.getElementById('li-name').addEventListener('change',function(){
+  var id=this.value;
+  document.getElementById('li-id').value=id;
+  document.getElementById('idshow').style.display=id?'block':'none';
+});
+document.getElementById('btn-login').onclick=function(){
+  var id=document.getElementById('li-name').value;
+  if(!id){toast('Select your name',true);return;}
+  api('emp.login',{empId:id}).then(function(j){
+    localStorage.setItem(TOKEN_KEY,j.token); loadSession();
+  }).catch(function(e){toast(e.message,true);});
+};
+document.getElementById('link-admin').onclick=function(e){e.preventDefault();showLoader();location.href=API+'?app=admin';};
+
+// ============ SESSION LOAD ============
+function loadSession(){
+  api('emp.session',{}).then(function(j){
+    state.session=j; show('view-app'); tab('dash'); renderDash(j); updNet();
+  }).catch(function(e){
+    localStorage.removeItem(TOKEN_KEY); show('view-login'); loadRoster();
+    if(e.message.indexOf('expired')<0) {/*silent on first load*/}
+  });
 }
 
-/* ============ BUTTON LOADING ============ */
-function busy(btn,label){ if(!btn) return ''; const old=btn.innerHTML; btn.disabled=true;
-  btn.innerHTML='<span class="spin"></span>'+(label?(' '+label):''); return old; }
-function done(btn,old){ if(!btn) return; btn.disabled=false; btn.innerHTML=old; }
+// ============ DASHBOARD RENDER ============
+function renderDash(j){
+  var p=j.profile;
+  document.getElementById('hdr-name').textContent=p.name;
+  set('d-name',p.name); set('d-id',p.empId); set('d-desg',p.designation||'—');
+  set('d-date',j.date); set('d-hours',j.schedule.start+' – '+j.schedule.end);
+  set('p-name',p.name); set('p-id',p.empId); set('p-desg',p.designation||'—');
+  set('p-mob',p.mobile||'—'); set('p-join',fmtJoin(p.joining));
+  set('s-ontime',j.summary.onTime); set('s-late',j.summary.late);
+  set('s-missed',j.summary.missed); set('s-pending',j.summary.pending);
 
-/* ============ CLOCK ============ */
+  // Slot list.
+  var sl=document.getElementById('slotlist'); sl.innerHTML='';
+  j.slots.forEach(function(s){
+    var cls={'On Time':'b-ontime','Late':'b-late','Missed':'b-missed','Pending':'b-pending'}[s.status]||'b-pending';
+    sl.innerHTML+='<div class="slotrow"><span class="t">'+s.scheduledLabel+'</span>'+
+      '<span class="badge '+cls+'">'+s.status+'</span></div>';
+  });
+
+  // Capture button / countdown.
+  var btn=document.getElementById('btn-capture');
+  if(!j.monitoringEnabled){ set('cd-label','Monitoring disabled'); set('cd-time','—'); btn.disabled=true; return; }
+  if(!j.workingDay){ set('cd-label','Not a working day'); set('cd-time','—'); btn.disabled=true; return; }
+
+  if(j.openSlot && !j.openTaken){
+    set('cd-time',j.openSlotLabel); set('cd-label','Slot open — submit now'); btn.disabled=false;
+    btn.textContent='Capture Photo ('+j.openSlotLabel+')';
+  } else if(j.openSlot && j.openTaken){
+    set('cd-time',j.openSlotLabel); set('cd-label','Already submitted this slot'); btn.disabled=true;
+    btn.textContent='Submitted';
+  } else {
+    // next pending slot
+    var next=j.slots.filter(function(s){return s.status==='Pending'&&!s.submitted;})[0];
+    set('cd-time',next?next.scheduledLabel:'—'); set('cd-label',next?'Next slot':'No open slot'); btn.disabled=true;
+    btn.textContent='Capture Photo';
+  }
+}
+function set(id,v){document.getElementById(id).textContent=v;}
+function fmtJoin(v){return v?String(v).substring(0,10):'—';}
+
+// Tab bar
+document.querySelectorAll('.tabbar button').forEach(function(b){
+  b.onclick=function(){
+    var name=b.getAttribute('data-tab'); tab(name);
+    if(name==='hist') loadHistory();
+    if(name==='dash') refreshDash();
+  };
+});
+function refreshDash(){ api('emp.session',{}).then(function(j){state.session=j;renderDash(j);}).catch(function(){}); }
+
+// ============ CAMERA ============
+document.getElementById('btn-capture').onclick=function(){ openCamera(); };
+function openCamera(){
+  tab('cam'); resetCam(); startGps();
+  var v=document.getElementById('video');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+    .then(function(st){ state.stream=st; v.srcObject=st; })
+    .catch(function(){ toast('Camera unavailable. Allow camera access.',true); });
+}
+function resetCam(){
+  document.getElementById('preview').classList.add('hidden');
+  document.getElementById('video').classList.remove('hidden');
+  document.getElementById('btn-shoot').classList.remove('hidden');
+  document.getElementById('cam-actions').classList.add('hidden');
+  state.lastPhoto=null;
+}
+function stopCam(){ if(state.stream){state.stream.getTracks().forEach(function(t){t.stop();});state.stream=null;} }
+
+document.getElementById('btn-shoot').onclick=function(){
+  var v=document.getElementById('video'), c=document.getElementById('canvas');
+  if(!v.videoWidth){toast('Camera not ready',true);return;}
+  var w=v.videoWidth, h=v.videoHeight;
+  // Downscale to max 1080 long edge.
+  var scale=Math.min(1,1080/Math.max(w,h)); c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  state.lastPhoto=c.toDataURL('image/jpeg',0.82);
+  var img=document.getElementById('preview'); img.src=state.lastPhoto; img.classList.remove('hidden');
+  v.classList.add('hidden');
+  document.getElementById('btn-shoot').classList.add('hidden');
+  document.getElementById('cam-actions').classList.remove('hidden');
+};
+document.getElementById('btn-retake').onclick=function(){ resetCam(); };
+document.getElementById('btn-cam-back').onclick=function(){ stopCam(); tab('dash'); };
+
+// ============ GPS ============
+function startGps(){
+  var line=document.getElementById('gps-line'); state.gps=null;
+  if(!navigator.geolocation){ line.textContent='GPS not supported on this device'; return; }
+  line.textContent='Locating…';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    state.gps={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy,
+      gpsTime:new Date().toISOString()};
+    line.textContent='Location ✓  (±'+Math.round(pos.coords.accuracy)+'m)';
+  },function(err){
+    state.gps=null; line.textContent='Location unavailable ('+err.message+')';
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+}
+
+// ============ SUBMIT ============
+document.getElementById('btn-submit').onclick=function(){
+  if(!state.lastPhoto){toast('Take a photo first',true);return;}
+  var g=state.gps||{};
+  var sess=state.session;
+  if(sess && sess.gpsRequired && (g.lat===undefined)){
+    toast('Waiting for location. Enable GPS.',true); startGps(); return;
+  }
+  api('emp.submit',{
+    photo:state.lastPhoto, lat:g.lat, lng:g.lng, accuracy:g.accuracy, gpsTime:g.gpsTime
+  }).then(function(j){
+    stopCam();
+    set('c-sched',j.scheduled); set('c-upload',j.uploadTime);
+    set('c-status',j.status); set('c-gps',j.gpsStatus);
+    tab('confirm');
+  }).catch(function(e){ toast(e.message,true); });
+};
+document.getElementById('btn-confirm-ok').onclick=function(){ tab('dash'); refreshDash(); };
+
+// ============ HISTORY ============
+function loadHistory(){
+  var el=document.getElementById('histlist'); el.innerHTML='<div class="row"><span class="k">Loading…</span></div>';
+  api('emp.history',{}).then(function(j){
+    if(!j.history.length){ el.innerHTML='<div class="row"><span class="k">No submissions yet.</span></div>'; return; }
+    el.innerHTML='';
+    j.history.forEach(function(h){
+      var cls={'On Time':'b-ontime','Late':'b-late','Missed':'b-missed','Pending':'b-pending'}[h.status]||'b-pending';
+      el.innerHTML+='<div class="slotrow"><span class="t">'+h.date+' · '+h.scheduled+
+        '<br><small style="color:var(--sub)">Uploaded '+h.uploadTime+'</small></span>'+
+        '<span class="badge '+cls+'">'+h.status+'</span></div>';
+    });
+  }).catch(function(e){ el.innerHTML='<div class="row"><span class="k">'+e.message+'</span></div>'; });
+}
+
+// ============ LOGOUT ============
+document.getElementById('btn-logout').onclick=function(){
+  showLoader(); setTimeout(function(){ hideLoader(); localStorage.removeItem(TOKEN_KEY); stopCam(); show('view-login'); },300);
+};
+
+// ============ INSTALL HELP ============
+document.getElementById('btn-install-help').onclick=function(){
+  toast('Android: menu → Add to Home screen. iPhone: Share → Add To Home Screen.');
+};
+
+// ============ GLOBAL CLICK LOADER (tiny tick on every button) ============
+// Buttons that call api() already show the loader. For purely-local buttons,
+// give a brief visual tick so "every click" has feedback.
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.classList.contains('btn-link')) return;
+  if(b.dataset.noload) return;
+  // local-only buttons flash loader briefly
+  if(['btn-retake','btn-shoot','btn-cam-back','btn-confirm-ok','btn-install-help'].indexOf(b.id)>=0
+     || b.parentElement.classList.contains('tabbar')){
+    showLoader(); setTimeout(hideLoader,180);
+  }
+},true);
+
+// ============ SERVICE WORKER ============
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register(API+'?file=sw').catch(function(){});
+}
+// Inject manifest link dynamically (GAS served).
+(function(){ var l=document.createElement('link'); l.rel='manifest'; l.href=API+'?file=manifest'; document.head.appendChild(l); })();
+
+// ============ LIVE CLOCK ============
 function tickClock(){
-  const d=new Date();
-  const tm=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-  const dt=d.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
-  ['clkTime','aClkTime'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=tm;});
-  ['clkDate','aClkDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=dt;});
+  var d=new Date();
+  var t=document.getElementById('clk-time'), dt=document.getElementById('clk-date');
+  if(t) t.textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  if(dt) dt.textContent=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
 }
 setInterval(tickClock,1000); tickClock();
 
-/* ============ STATE ============ */
-let ST={ emp:'', gps:null, photo:null, mime:'image/jpeg', slot:null, deadline:15, stream:null, facing:'environment' };
+// ============ BOOT ============
+updNet();
+if(localStorage.getItem(TOKEN_KEY)) loadSession(); else { show('view-login'); loadRoster(); }
+// Auto-refresh dashboard countdown every 30s when on dash.
+setInterval(function(){ if(!document.getElementById('view-app').classList.contains('hidden')
+  && !document.getElementById('tab-dash').classList.contains('hidden')) refreshDash(); },30000);
 
-/* ============ EMPLOYEE: boot ============ */
-async function bootEmp(){
-  try{
-    const slot=await api('currentSlot');
-    const dl = parseInt(slot.deadlineMin,10); const deadline = isNaN(dl)?15:dl;
-    ST.slot=slot.slot; ST.deadline=deadline;
-    paintSlot(document.getElementById('slotBanner'),'slotLabel','slotMeta',slot,deadline);
-    paintSlot(document.getElementById('slotBanner2'),'slotLabel2','slotMeta2',slot,deadline);
-  }catch(e){ toast(e.message,'err'); }
+}
 
-  try{
-    const r=await api('listEmployees');
-    const sel=document.getElementById('empSel');
-    sel.innerHTML='<option value="">— Select your name —</option>';
-    (r.employees||[]).forEach(e=>{
-      const o=document.createElement('option'); o.value=e.id; o.textContent=e.name; sel.appendChild(o);
+function initAdminApp(){
+
+var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
+var TK='spmm_admin_token';
+var S={ dashboard:null, reportRows:[], emps:[] };
+
+/* ---- loader / api ---- */
+var _busy=0;
+function showLoader(){_busy++;document.getElementById('loader').classList.add('on');}
+function hideLoader(){_busy=Math.max(0,_busy-1);if(_busy===0)document.getElementById('loader').classList.remove('on');}
+function api(action,payload){
+  showLoader();
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:action,token:localStorage.getItem(TK)||null,payload:payload||{}})})
+    .then(function(r){return r.json();})
+    .then(function(j){hideLoader();if(!j.ok)throw new Error(j.error||'Failed');return j;})
+    .catch(function(e){hideLoader();throw e;});
+}
+function toast(m,err){var t=document.getElementById('toast');t.textContent=m;t.className='on'+(err?' err':'');
+  setTimeout(function(){t.className=err?'err':'';},2600);}
+
+/* ---- modal (replaces native alert/confirm) ---- */
+function modal(title,bodyHtml,buttons){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=bodyHtml;
+  var foot=document.getElementById('modal-foot');foot.innerHTML='';
+  (buttons||[{label:'Close',close:true}]).forEach(function(b){
+    var el=document.createElement('button');el.className='btn '+(b.cls||(b.close?'ghost':''));el.textContent=b.label;
+    el.onclick=function(){ showLoader();setTimeout(hideLoader,150); if(b.onClick){ if(b.onClick()===false) return; } if(b.close!==false) closeModal(); };
+    foot.appendChild(el);
+  });
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+function mval(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+
+/* ---- page nav ---- */
+function go(page){
+  ['dash','emps','reports','hours','audit'].forEach(function(p){
+    document.getElementById('page-'+p).classList.toggle('hidden',p!==page);});
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-page')===page);});
+  var titles={dash:'Dashboard',emps:'Employees',reports:'Reports',hours:'Working Hours',audit:'Audit Log'};
+  document.getElementById('page-title').textContent=titles[page];
+  document.getElementById('sidebar').classList.remove('open');
+  if(page==='dash')loadDash();
+  if(page==='emps')loadEmps();
+  if(page==='reports')loadReportSetup();
+  if(page==='hours')loadHours();
+  if(page==='audit')loadAudit();
+}
+document.querySelectorAll('.nav button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-page'));};});
+document.getElementById('hamb').onclick=function(){document.getElementById('sidebar').classList.toggle('open');};
+
+/* ---- AUTH ---- */
+function initAuth(){
+  api('admin.setupState',{}).then(function(j){
+    if(j.setUp && !j.hasAdmin){
+      document.getElementById('form-login').classList.add('hidden');
+      document.getElementById('form-setup').classList.remove('hidden');
+      document.getElementById('auth-sub').textContent='First-time setup';
+    }
+  }).catch(function(e){ toast(e.message,true); });
+}
+document.getElementById('btn-admin-login').onclick=function(){
+  api('admin.login',{adminId:mval('ai-id'),password:mval('ai-pw')}).then(function(j){
+    localStorage.setItem(TK,j.token); enterApp(j.name);
+  }).catch(function(e){toast(e.message,true);});
+};
+document.getElementById('btn-admin-setup').onclick=function(){
+  api('admin.setup',{adminId:mval('su-id'),name:mval('su-name'),password:mval('su-pw')}).then(function(j){
+    localStorage.setItem(TK,j.token); enterApp(j.name);
+  }).catch(function(e){toast(e.message,true);});
+};
+document.getElementById('ai-pw').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('btn-admin-login').click();});
+function enterApp(name){
+  document.getElementById('view-auth').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('whoami').textContent=name||'Admin';
+  go('dash');
+}
+document.getElementById('btn-admin-logout').onclick=function(){
+  showLoader();setTimeout(function(){hideLoader();localStorage.removeItem(TK);location.reload();},250);
+};
+
+/* ---- DASHBOARD ---- */
+function loadDash(){
+  var d=mval('dash-date')||today();
+  if(!mval('dash-date'))document.getElementById('dash-date').value=d;
+  api('admin.dashboard',{date:d}).then(function(j){
+    S.dashboard=j;
+    document.getElementById('dash-sched').textContent='Schedule: '+j.schedule.start+'–'+j.schedule.end+
+      ' · interval '+j.schedule.interval+'m · window '+j.schedule.window+'m'+(j.workingDay?'':' · (not a working day)');
+    var k=j.kpi;
+    var cards=[
+      ['Total Employees',k.totalEmployees,''],['Active',k.activeEmployees,''],['Inactive',k.inactiveEmployees,''],
+      ['Expected',k.expected,''],['On Time',k.onTime,'good'],['Late',k.late,'bad'],
+      ['Missed',k.missed,'bad'],['Compliance %',k.compliance,k.compliance>=80?'good':(k.compliance<50?'bad':'')]
+    ];
+    document.getElementById('kpis').innerHTML=cards.map(function(c){
+      return '<div class="kpi '+(c[2])+'"><div class="n">'+c[1]+'</div><div class="l">'+c[0]+'</div></div>';}).join('');
+    // employee summary
+    var tb=document.querySelector('#tbl-empsum tbody');tb.innerHTML='';
+    j.employeeSummary.forEach(function(e){
+      tb.innerHTML+='<tr><td>'+e.empId+'</td><td>'+esc(e.name)+'</td><td>'+e.expected+'</td><td>'+e.onTime+'</td>'+
+        '<td>'+e.late+'</td><td>'+e.missed+'</td><td>'+e.compliance+'%</td></tr>';});
+    if(!j.employeeSummary.length)tb.innerHTML='<tr><td colspan="7" class="muted">No active employees.</td></tr>';
+    // recent
+    var rb=document.querySelector('#tbl-recent tbody');rb.innerHTML='';
+    j.recent.forEach(function(r){rb.innerHTML+='<tr><td>'+r.date+'</td><td>'+r.empId+'</td><td>'+esc(r.name)+'</td>'+
+      '<td>'+r.scheduled+'</td><td>'+r.uploadTime+'</td><td>'+badge(r.status)+'</td></tr>';});
+    if(!j.recent.length)rb.innerHTML='<tr><td colspan="6" class="muted">No activity yet.</td></tr>';
+  }).catch(function(e){toast(e.message,true);});
+}
+document.getElementById('btn-dash-refresh').onclick=loadDash;
+document.getElementById('dash-date').addEventListener('change',loadDash);
+
+/* ---- EMPLOYEES ---- */
+function loadEmps(){
+  api('admin.emp.list',{search:mval('emp-search'),status:mval('emp-filter')}).then(function(j){
+    S.emps=j.employees;
+    var tb=document.querySelector('#tbl-emps tbody');tb.innerHTML='';
+    j.employees.forEach(function(e){
+      var active=String(e.status).toLowerCase()==='active';
+      tb.innerHTML+='<tr>'+
+        '<td>'+e.empId+'</td><td>'+esc(e.name)+'</td><td>'+esc(e.designation||'')+'</td>'+
+        '<td>'+esc(e.mobile||'')+'</td><td>'+(e.joining||'')+'</td>'+
+        '<td>'+badge(e.status)+'</td>'+
+        '<td class="actions-cell">'+
+          '<button class="btn sm ghost" onclick="editEmp(\''+e.empId+'\')">Edit</button>'+
+          '<button class="btn sm ghost" onclick="resetPin(\''+e.empId+'\')">PIN</button>'+
+          (active?'<button class="btn sm danger" onclick="deact(\''+e.empId+'\')">Off</button>'
+                 :'<button class="btn sm" onclick="react(\''+e.empId+'\')">On</button>')+
+        '</td></tr>';
     });
-    sel.onchange=()=>{ ST.emp=sel.value; mark('h1',!!sel.value);
-      document.getElementById('continueBtn').disabled=!sel.value; };
-  }catch(e){ document.getElementById('empSel').innerHTML='<option>Failed to load</option>'; toast(e.message,'err'); }
+    if(!j.employees.length)tb.innerHTML='<tr><td colspan="7" class="muted">No employees found.</td></tr>';
+  }).catch(function(e){toast(e.message,true);});
 }
-function paintSlot(b,labelId,metaId,slot,deadline){
-  if(!b) return;
-  if(slot.open){
-    document.getElementById(labelId).textContent=slot.slot;
-    document.getElementById(metaId).innerHTML='Upload window: '+deadline+' min · Server '+(slot.serverTime||'');
-    b.classList.remove('closed');
-  }else{
-    document.getElementById(labelId).textContent='Closed';
-    document.getElementById(metaId).textContent='Outside working hours or non-working day.';
-    b.classList.add('closed');
-  }
-}
-/* PAGE NAV */
-function goWork(){
-  if(!ST.emp){ toast('Select your name','err'); return; }
-  const btn=document.getElementById('continueBtn'); const old=busy(btn,'Opening');
-  const name=document.getElementById('empSel').selectedOptions[0].textContent;
-  document.getElementById('workName').textContent=name;
-  document.getElementById('pageSelect').classList.add('admin-hide');
-  document.getElementById('pageWork').classList.remove('admin-hide');
-  window.scrollTo(0,0);
-  refreshSubmit(); loadHour();
-  setTimeout(()=>done(btn,old),400);
-}
-function goSelect(){
-  stopCam();
-  document.getElementById('pageWork').classList.add('admin-hide');
-  document.getElementById('pageSelect').classList.remove('admin-hide');
-  window.scrollTo(0,0);
-}
-function mark(id,on){ document.getElementById(id).classList.toggle('done',!!on); }
+document.getElementById('btn-emp-search').onclick=loadEmps;
+document.getElementById('emp-filter').addEventListener('change',loadEmps);
+document.getElementById('emp-search').addEventListener('keydown',function(e){if(e.key==='Enter')loadEmps();});
 
-/* ============ MY REPORT ============ */
-/* Check current hour: already uploaded? → show Done. Else → show capture request. */
-async function loadHour(){
-  if(!ST.emp) return;
-  const doneCard=document.getElementById('doneCard');
-  const cap=document.getElementById('captureBlock');
-  try{
-    const r=await api('hourStatus',{employeeId:ST.emp});
-    if(!r.ok){ toast(r.error||'Failed','err'); return; }
-    if(!r.open){
-      // outside shift — hide both, show message on slot banner area
-      doneCard.classList.add('admin-hide'); cap.classList.add('admin-hide');
-      document.getElementById('slotMeta2').textContent=r.message||'Outside working hours.';
-      return;
-    }
-    if(r.uploaded){
-      // already done this hour → show Done, hide capture
-      cap.classList.add('admin-hide');
-      doneCard.classList.remove('admin-hide');
-      document.getElementById('doneTitle').textContent='Done For '+r.slot;
-      document.getElementById('doneMsg').innerHTML='Photo Already Submitted This Hour.<br>Uploaded '+(r.upTime||'')+
-        (r.photo?' · <a target="_blank" style="color:var(--copper2)" href="'+r.photo+'">Photo</a>':'')+
-        (r.maps?' · <a target="_blank" style="color:var(--copper2)" href="'+r.maps+'">Location</a>':'');
-    }else{
-      // not uploaded → request photo
-      doneCard.classList.add('admin-hide');
-      cap.classList.remove('admin-hide');
-    }
-  }catch(e){ toast(e.message,'err'); }
+document.getElementById('btn-emp-add').onclick=function(){
+  modal('Add Employee', empForm_({}), [
+    {label:'Cancel',close:true},
+    {label:'Add Employee',onClick:function(){
+      api('admin.emp.add',collectEmp_()).then(function(j){toast(j.message);closeModal();loadEmps();})
+        .catch(function(e){toast(e.message,true);}); return false; /* keep open until api resolves */
+    },close:false}
+  ]);
+};
+window.editEmp=function(id){
+  var e=S.emps.filter(function(x){return x.empId===id;})[0]||{};
+  modal('Edit Employee', empForm_(e,true), [
+    {label:'Cancel',close:true},
+    {label:'Save',onClick:function(){
+      var p=collectEmp_(); delete p.pin; p.empId=id;
+      api('admin.emp.edit',p).then(function(j){toast(j.message);closeModal();loadEmps();})
+        .catch(function(e){toast(e.message,true);}); return false;
+    },close:false}
+  ]);
+};
+function empForm_(e,isEdit){
+  return '<div class="field"><label>Employee Id</label><input id="f-id" value="'+(e.empId||'')+'" '+(isEdit?'disabled':'')+'></div>'+
+    '<div class="field"><label>Employee Name</label><input id="f-name" value="'+(e.name||'')+'"></div>'+
+    '<div class="grid2">'+
+    '<div class="field"><label>Mobile Number</label><input id="f-mob" value="'+(e.mobile||'')+'"></div>'+
+    '<div class="field"><label>Designation</label><input id="f-desg" value="'+(e.designation||'')+'"></div>'+
+    '</div>'+
+    (isEdit?'':'<div class="field"><label>Password / Pin</label><input id="f-pin"></div>')+
+    '<div class="grid2">'+
+    '<div class="field"><label>Joining Date</label><input type="date" id="f-join" value="'+(e.joining||'')+'"></div>'+
+    '<div class="field"><label>Status</label><select id="f-status"><option '+(e.status!=='Inactive'?'selected':'')+'>Active</option><option '+(e.status==='Inactive'?'selected':'')+'>Inactive</option></select></div>'+
+    '</div>';
 }
+function collectEmp_(){
+  return {empId:mval('f-id'),name:mval('f-name'),mobile:mval('f-mob'),designation:mval('f-desg'),
+    pin:mval('f-pin'),joining:mval('f-join'),status:mval('f-status')};
+}
+window.resetPin=function(id){
+  modal('Reset PIN — '+id,'<div class="field"><label>New Password / Pin</label><input id="f-newpin"></div>',[
+    {label:'Cancel',close:true},
+    {label:'Reset',onClick:function(){
+      api('admin.emp.resetpin',{empId:id,pin:mval('f-newpin')}).then(function(j){toast(j.message);closeModal();})
+        .catch(function(e){toast(e.message,true);}); return false;},close:false}]);
+};
+window.deact=function(id){
+  modal('Deactivate Employee','Deactivate <b>'+id+'</b>? They can no longer log in. All records are preserved.',[
+    {label:'Cancel',close:true},
+    {label:'Deactivate',cls:'danger',onClick:function(){
+      api('admin.emp.deactivate',{empId:id}).then(function(j){toast(j.message);closeModal();loadEmps();})
+        .catch(function(e){toast(e.message,true);});return false;},close:false}]);
+};
+window.react=function(id){
+  api('admin.emp.reactivate',{empId:id}).then(function(j){toast(j.message);loadEmps();}).catch(function(e){toast(e.message,true);});
+};
 
-/* ============ GPS ============ */
-function getGPS(){
-  const pill=document.getElementById('gpsPill');
-  const btn=document.getElementById('gpsBtn'); const old=busy(btn,'Locating');
-  if(!navigator.geolocation){ pill.textContent='Geolocation not supported on this device'; pill.className='pill err'; done(btn,old); return; }
-  pill.textContent='Requesting location…'; pill.className='pill';
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const c=pos.coords;
-    ST.gps={lat:c.latitude, lng:c.longitude, acc:Math.round(c.accuracy), locTime:new Date().toISOString()};
-    pill.innerHTML='📍 Captured · ±'+ST.gps.acc+'m'; pill.className='pill ok';
-    document.getElementById('gpsMap').innerHTML='<a target="_blank" href="https://www.google.com/maps?q='+c.latitude+','+c.longitude+'">View on Google Maps ↗</a>';
-    mark('h2',true); refreshSubmit(); done(btn,old);
-  }, err=>{
-    ST.gps=null; mark('h2',false); refreshSubmit(); done(btn,old);
-    pill.textContent='Location denied/failed: '+err.message; pill.className='pill err';
-    toast('Location required to submit. Enable GPS permission.','err');
-  }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+/* ---- REPORTS ---- */
+function loadReportSetup(){
+  // populate employee dropdown
+  api('admin.emp.list',{}).then(function(j){
+    var sel=document.getElementById('r-emp');sel.innerHTML='<option value="">All Employees</option>';
+    j.employees.forEach(function(e){sel.innerHTML+='<option value="'+e.empId+'">'+e.empId+' — '+esc(e.name)+'</option>';});
+  }).catch(function(){});
 }
-
-/* ============ CAMERA ============ */
-async function openCamera(){
-  const video=document.getElementById('video');
-  const cb=document.getElementById('camBtn'); const cbOld=busy(cb,'Opening Camera');
-  // stop any existing stream before (re)opening — needed for flip
-  if(ST.stream){ ST.stream.getTracks().forEach(t=>t.stop()); ST.stream=null; }
-  try{
-    ST.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:ST.facing}},audio:false});
-    done(cb,cbOld);
-    video.srcObject=ST.stream; await video.play();
-    video.style.display='block'; document.getElementById('camRow').style.display='flex';
-    document.getElementById('flipBtn').style.display='inline-flex';
-    // mirror the preview for selfie so it feels natural (saved photo not mirrored)
-    video.style.transform = ST.facing==='user' ? 'scaleX(-1)' : 'none';
-    document.getElementById('camBtn').style.display='none';
-    document.getElementById('preview').style.display='none';
-  }catch(e){
-    done(cb,cbOld);
-    // fallback: file input w/ capture
-    const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.capture='environment';
-    inp.onchange=()=>{ const f=inp.files[0]; if(!f)return; const r=new FileReader();
-      r.onload=()=>{ setPhoto(r.result, f.type); }; r.readAsDataURL(f); };
-    inp.click();
-    toast('Live camera blocked — using device camera picker.','');
-  }
-}
-/* flip selfie <-> back */
-async function flipCamera(){
-  ST.facing = ST.facing==='environment' ? 'user' : 'environment';
-  await openCamera();
-  toast(ST.facing==='user'?'Selfie camera':'Back camera','');
-}
-function capture(){
-  const video=document.getElementById('video'), canvas=document.getElementById('canvas');
-  const w=video.videoWidth||720, h=video.videoHeight||1280;
-  // compress: cap long edge ~1280
-  const scale=Math.min(1, 1280/Math.max(w,h));
-  canvas.width=Math.round(w*scale); canvas.height=Math.round(h*scale);
-  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
-  const data=canvas.toDataURL('image/jpeg',0.72);
-  stopCam();
-  setPhoto(data,'image/jpeg');
-}
-function setPhoto(dataUrl,mime){
-  ST.photo=dataUrl; ST.mime=mime||'image/jpeg';
-  const img=document.getElementById('preview');
-  img.src=dataUrl; img.style.display='block';
-  document.getElementById('video').style.display='none';
-  document.getElementById('camRow').style.display='none';
-  document.getElementById('camBtn').style.display='block';
-  document.getElementById('camBtn').textContent='📷 Retake photo';
-  document.getElementById('photoPill').innerHTML='📷 Photo ready'; document.getElementById('photoPill').className='pill ok';
-  mark('h3',true); refreshSubmit();
-}
-function retake(){ stopCam(); document.getElementById('preview').style.display='none';
-  document.getElementById('camRow').style.display='none';
-  document.getElementById('camBtn').style.display='block'; openCamera(); }
-function stopCam(){ if(ST.stream){ ST.stream.getTracks().forEach(t=>t.stop()); ST.stream=null; }
-  document.getElementById('video').style.display='none'; document.getElementById('camRow').style.display='none';
-  document.getElementById('camBtn').style.display='block'; }
-
-/* ============ SUBMIT ============ */
-function refreshSubmit(){
-  const ok = ST.emp && ST.gps && ST.photo;
-  const btn=document.getElementById('subBtn');
-  btn.disabled=!ok;
-  document.getElementById('subHint').textContent = ok? 'Ready to submit for '+(ST.slot||'current slot') : 'Complete steps 1–3 to enable submit';
-}
-async function submitAll(){
-  if(!(ST.emp&&ST.gps&&ST.photo)){ toast('Finish all steps first.','err'); return; }
-  const btn=document.getElementById('subBtn'); btn.disabled=true;
-  const old=btn.innerHTML; btn.innerHTML='<span class="spin"></span> Submitting…';
-  try{
-    const r=await api('submit',{
-      employeeId:ST.emp, lat:ST.gps.lat, lng:ST.gps.lng, acc:ST.gps.acc,
-      locTime:ST.gps.locTime, photo:ST.photo, mime:ST.mime
+document.getElementById('btn-run-report').onclick=runReport;
+function runReport(){
+  var p={type:mval('r-type'),empId:mval('r-emp'),from:mval('r-from'),to:mval('r-to'),status:mval('r-status')};
+  api('admin.reports',p).then(function(j){
+    S.reportRows=j.rows;
+    document.getElementById('report-count').textContent=j.count+' record(s).';
+    var tb=document.querySelector('#tbl-report tbody');tb.innerHTML='';
+    j.rows.forEach(function(r){
+      var photo=r.photoUrl?'<a class="linka" href="'+r.photoUrl+'" target="_blank">Open</a>':'—';
+      var maps=r.mapsUrl?'<a class="linka" href="'+r.mapsUrl+'" target="_blank">Map</a>':'—';
+      tb.innerHTML+='<tr><td>'+r.date+'</td><td>'+r.empId+'</td><td>'+esc(r.name)+'</td><td>'+r.scheduled+'</td>'+
+        '<td>'+r.uploadTime+'</td><td>'+badge(r.status)+'</td><td>'+photo+'</td><td>'+maps+'</td></tr>';
     });
-    if(!r.ok){ toast(r.error||'Submit failed','err'); btn.disabled=false; btn.innerHTML=old; return; }
-    showResult(r);
-  }catch(e){ toast(e.message,'err'); btn.disabled=false; btn.innerHTML=old; }
+    if(!j.rows.length)tb.innerHTML='<tr><td colspan="8" class="muted">No records for these filters.</td></tr>';
+  }).catch(function(e){toast(e.message,true);});
 }
-function showResult(r){
-  document.querySelectorAll('#pageWork .card').forEach(c=>{ if(c.id!=='resultCard') c.style.display='none'; });
-  const b2=document.getElementById('slotBanner2'); if(b2) b2.style.display='none';
-  const card=document.getElementById('resultCard'); card.classList.remove('admin-hide'); card.style.display='block';
-  const late=r.status==='Late';
-  document.getElementById('resIc').textContent= late?'⏰':'✅';
-  document.getElementById('resTitle').textContent= late?'Submitted (Late)':'Submitted!';
-  document.getElementById('resMsg').innerHTML='Request <b>'+r.requestId+'</b> · Slot '+r.slot+
-    '<br>Delay: '+r.delay+' min · '+r.serverTime+
-    '<br><a target="_blank" style="color:var(--copper2)" href="'+r.photoUrl+'">Photo</a> · '+
-    '<a target="_blank" style="color:var(--copper2)" href="'+r.mapsUrl+'">Location</a>';
-  const b=document.getElementById('resBadge'); b.textContent=r.status; b.className='badge '+r.status;
-}
-function resetForm(){
-  ST={ emp:'', gps:null, photo:null, mime:'image/jpeg', slot:ST.slot, deadline:ST.deadline, stream:null, facing:'environment' };
-  location.reload();
+document.getElementById('btn-dl-csv').onclick=function(){
+  if(!S.reportRows.length){toast('Run a report first',true);return;}
+  showLoader();
+  var head=['Date','Employee Id','Employee Name','Scheduled Time','Actual Upload Time','Submission Status','Photo Url','Gps Location'];
+  var lines=[head.join(',')];
+  S.reportRows.forEach(function(r){
+    lines.push([r.date,r.empId,q(r.name),r.scheduled,r.uploadTime,r.status,r.photoUrl,r.mapsUrl].join(','));
+  });
+  var type=mval('r-type'); var fname='SP Mines '+(type.charAt(0).toUpperCase()+type.slice(1))+' Report.csv';
+  dl(lines.join('\n'),fname); setTimeout(hideLoader,200);
+};
+function q(s){s=String(s||'');return (s.indexOf(',')>=0||s.indexOf('"')>=0)?'"'+s.replace(/"/g,'""')+'"':s;}
+function dl(content,name){
+  var blob=new Blob(['﻿'+content],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 
-/* ============ MODE SWITCH ============ */
-function showAdmin(){ document.getElementById('empApp').classList.add('admin-hide');
-  document.getElementById('adminApp').classList.remove('admin-hide');
-  const tok=localStorage.getItem('spmm_tok'); if(tok){ enterDash(); } }
-function showEmp(){ document.getElementById('adminApp').classList.add('admin-hide');
-  document.getElementById('empApp').classList.remove('admin-hide'); }
-if(location.hash==='#admin') showAdmin();
+/* ---- WORKING HOURS ---- */
+function loadHours(){
+  api('admin.schedule.get',{}).then(function(j){
+    var s=j.settings;
+    document.getElementById('h-start').value=s['Working Start Time']||'05:00';
+    document.getElementById('h-end').value=s['Working End Time']||'18:00';
+    document.getElementById('h-interval').value=s['Interval Minutes']||60;
+    document.getElementById('h-window').value=s['Submission Window']||10;
+    document.getElementById('h-late').value=(String(s['Allow Late Upload']).toLowerCase()==='no')?'No':'Yes';
+    document.getElementById('h-latededline').value=s['Late Upload Deadline']||'';
+    document.getElementById('h-days').value=s['Working Days']||'Mon,Tue,Wed,Thu,Fri,Sat';
+    document.getElementById('h-mon').value=(String(s['Monitoring Enabled']).toLowerCase()==='no')?'No':'Yes';
+    document.getElementById('h-gps').value=(String(s['Gps Required']).toLowerCase()==='no')?'No':'Yes';
+    document.getElementById('h-gpsth').value=s['Gps Accuracy Threshold']||0;
+    document.getElementById('h-eff').value=today();
+    var tb=document.querySelector('#tbl-schedhist tbody');tb.innerHTML='';
+    (j.history||[]).slice().reverse().forEach(function(h){
+      tb.innerHTML+='<tr><td>'+h.effective+'</td><td>'+h.start+'</td><td>'+h.end+'</td><td>'+h.interval+'</td>'+
+        '<td>'+h.window+'</td><td>'+h.allowLate+'</td><td>'+(h.createdBy||'')+'</td><td>'+(h.createdAt||'')+'</td></tr>';});
+    if(!(j.history||[]).length)tb.innerHTML='<tr><td colspan="8" class="muted">No history.</td></tr>';
+  }).catch(function(e){toast(e.message,true);});
+}
+document.getElementById('btn-save-hours').onclick=function(){
+  var p={start:mval('h-start'),end:mval('h-end'),interval:mval('h-interval'),window:mval('h-window'),
+    allowLate:mval('h-late'),lateDeadline:mval('h-latededline'),workingDays:mval('h-days'),
+    monitoringEnabled:mval('h-mon'),gpsRequired:mval('h-gps'),gpsThreshold:mval('h-gpsth'),effectiveDate:mval('h-eff')};
+  modal('Confirm Schedule Change','Apply new schedule from <b>'+p.effectiveDate+'</b>? Existing records stay unchanged.',[
+    {label:'Cancel',close:true},
+    {label:'Save Settings',onClick:function(){
+      api('admin.schedule.save',p).then(function(j){toast(j.message);closeModal();loadHours();})
+        .catch(function(e){toast(e.message,true);});return false;},close:false}]);
+};
 
-/* ============ ADMIN ============ */
-async function adminLogin(){
-  const pwd=document.getElementById('admPwd').value;
-  if(!pwd){ toast('Enter password','err'); return; }
-  const btn=document.querySelector('#adminLogin .btn.primary'); const old=busy(btn,'Signing In');
-  try{
-    const r=await api('adminLogin',{password:pwd});
-    if(!r.ok){ toast(r.error||'Login failed','err'); done(btn,old); return; }
-    localStorage.setItem('spmm_tok', r.token);
-    toast('Welcome, Admin','ok'); done(btn,old); enterDash();
-  }catch(e){ toast(e.message,'err'); done(btn,old); }
-}
-function adminLogout(){ localStorage.removeItem('spmm_tok');
-  document.getElementById('adminDash').classList.add('admin-hide');
-  document.getElementById('adminLogin').classList.remove('admin-hide');
-  document.getElementById('admPwd').value=''; }
-function enterDash(){
-  document.getElementById('adminLogin').classList.add('admin-hide');
-  document.getElementById('adminDash').classList.remove('admin-hide');
-  const today=new Date().toISOString().slice(0,10);
-  const fd=document.getElementById('fDate'); if(!fd.value) fd.value=today;
-  loadDash();
-}
-function tok(){ return localStorage.getItem('spmm_tok'); }
-
-/* ADMIN TABS */
-function adminTab(t){
-  document.querySelectorAll('.atab').forEach(b=> b.classList.toggle('active', b.dataset.t===t));
-  document.getElementById('tabMonitor').classList.toggle('admin-hide', t!=='monitor');
-  document.getElementById('tabSettings').classList.toggle('admin-hide', t!=='settings');
-  if(t==='settings') loadConfig();
-}
-async function loadConfig(){
-  try{
-    const r=await api('adminGetConfig',{token:tok()});
-    if(!r.ok){ toast(r.error||'Failed','err'); return; }
-    const c=r.config;
-    document.getElementById('cfgCompany').value=c.Company_Name||'';
-    document.getElementById('cfgStart').value=c.Working_Start_Time||'';
-    document.getElementById('cfgEnd').value=c.Working_End_Time||'';
-    document.getElementById('cfgInterval').value=c.Hourly_Interval||'';
-    document.getElementById('cfgDeadline').value=c.Upload_Deadline||'';
-    document.getElementById('cfgDays').value=c.Operational_Days||'';
-  }catch(e){ toast(e.message,'err'); }
-}
-async function saveConfig(){
-  const cfg={
-    Company_Name:document.getElementById('cfgCompany').value,
-    Working_Start_Time:document.getElementById('cfgStart').value,
-    Working_End_Time:document.getElementById('cfgEnd').value,
-    Hourly_Interval:document.getElementById('cfgInterval').value,
-    Upload_Deadline:document.getElementById('cfgDeadline').value,
-    Operational_Days:document.getElementById('cfgDays').value
-  };
-  const btn=event&&event.target?event.target:null; const old=busy(btn,'Saving');
-  try{
-    const r=await api('adminSaveConfig',{token:tok(), config:cfg});
-    if(!r.ok){ toast(r.error||'Save failed','err'); done(btn,old); return; }
-    document.getElementById('cfgHint').textContent=r.preview;
-    toast('Settings saved','ok'); done(btn,old);
-    loadDash();
-  }catch(e){ toast(e.message,'err'); done(btn,old); }
+/* ---- AUDIT ---- */
+function loadAudit(){
+  api('admin.audit',{}).then(function(j){
+    var tb=document.querySelector('#tbl-audit tbody');tb.innerHTML='';
+    j.rows.forEach(function(r){tb.innerHTML+='<tr><td>'+r.ts+'</td><td>'+r.adminId+'</td><td>'+r.action+'</td>'+
+      '<td>'+(r.target||'')+'</td><td>'+esc(r.prev||'')+'</td><td>'+esc(r.next||'')+'</td></tr>';});
+    if(!j.rows.length)tb.innerHTML='<tr><td colspan="6" class="muted">No audit entries.</td></tr>';
+  }).catch(function(e){toast(e.message,true);});
 }
 
-async function loadDash(){
-  try{
-    const r=await api('adminStatus',{token:tok(), date:document.getElementById('fDate').value});
-    if(!r.ok){ toast(r.error||'Load failed','err'); if(/authoriz/i.test(r.error||'')) adminLogout(); return; }
-    document.getElementById('dashDate').textContent='Date: '+r.date+' · '+r.company;
-    renderKpis(r.kpi);
-    renderGrid(r);
-    // employee filter dropdown
-    const fe=document.getElementById('fEmp');
-    if(fe.options.length<=1){
-      r.grid.forEach(g=>{ const o=document.createElement('option'); o.value=g.id; o.textContent=g.name; fe.appendChild(o); });
-    }
-    loadRecords();
-  }catch(e){ toast(e.message,'err'); }
-}
-function renderKpis(k){
-  const box=document.getElementById('kpis');
-  const items=[
-    ['Employees',k.employees,''],['Completed',k.completed,'k-done'],
-    ['Pending',k.pending,'k-pend'],['Late',k.late,'k-late'],
-    ['Rejected',k.rejected,'k-rej'],['Completion',k.completionRate+'%','']
-  ];
-  box.innerHTML=items.map(i=>'<div class="kpi '+i[2]+'"><b>'+i[1]+'</b><span>'+i[0]+'</span></div>').join('');
-}
-function renderGrid(r){
-  const tbl=document.getElementById('gridTbl');
-  let th='<tr><th>Employee</th>'+r.slots.map(s=>'<th>'+s+'</th>').join('')+'</tr>';
-  tbl.querySelector('thead').innerHTML=th;
-  tbl.querySelector('tbody').innerHTML = r.grid.map(g=>{
-    const nameCls = g.hasLate ? 'emp-late' : '';
-    const title = g.hasLate ? ' title="Has late submission(s) today"' : '';
-    return '<tr><td class="'+nameCls+'"'+title+'>'+esc(g.name)+'</td>'+ g.cells.map(c=>{
-      const st=c.status||''; const cls=st||'none'; const lbl=st||'—';
-      return '<td class="cell"><span class="st '+cls+'">'+lbl+'</span></td>';
-    }).join('')+'</tr>';
-  }).join('') || '<tr><td colspan="99" style="text-align:center;color:var(--muted)">No active employees</td></tr>';
-}
-async function loadRecords(){
-  try{
-    const r=await api('adminRecords',{token:tok(), date:document.getElementById('fDate').value, employeeId:document.getElementById('fEmp').value});
-    if(!r.ok){ toast(r.error||'Load failed','err'); return; }
-    const tb=document.querySelector('#recTbl tbody');
-    tb.innerHTML = (r.records||[]).map(x=>{
-      const ph=x.photo? '<a target="_blank" href="'+x.photo+'">Open</a>':'—';
-      const mp=x.maps? '<a target="_blank" href="'+x.maps+'">Map</a>':'—';
-      return '<tr><td>'+esc(x.requestId||'—')+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.slot)+'</td>'+
-        '<td>'+esc(x.reqTime||'—')+'</td><td>'+esc(x.upTime||'—')+'</td><td>'+(x.delay!==''?x.delay:'—')+'</td>'+
-        '<td><span class="st '+(x.status||'none')+'">'+(x.status||'—')+'</span></td>'+
-        '<td>'+(x.acc!==''?('±'+x.acc+'m'):'—')+'</td><td>'+ph+'</td><td>'+mp+'</td></tr>';
-    }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted)">No records for this filter</td></tr>';
-    window._recCache=r.records||[];
-  }catch(e){ toast(e.message,'err'); }
-}
-function exportCSV(){
-  const rows=window._recCache||[];
-  if(!rows.length){ toast('Nothing to export','err'); return; }
-  const head=['Request_ID','Employee','Slot','Request_Time','Upload_Time','Delay_Minutes','Status','GPS_Accuracy','Photo_URL','Maps_URL'];
-  const csv=[head.join(',')].concat(rows.map(x=>[
-    x.requestId,x.name,x.slot,x.reqTime,x.upTime,x.delay,x.status,x.acc,x.photo,x.maps
-  ].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','))).join('\n');
-  const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='SPMM_records_'+document.getElementById('fDate').value+'.csv'; a.click();
-}
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+/* ---- helpers ---- */
+function badge(st){var m={'On Time':'b-ontime','Late':'b-late','Missed':'b-missed','Pending':'b-pending','Active':'b-active','Inactive':'b-inactive'};
+  return '<span class="badge '+(m[st]||'b-pending')+'">'+st+'</span>';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function p2(n){return n<10?'0'+n:''+n;}
 
-/* boot */
-bootEmp();
+/* ---- global click loader for local-only buttons ---- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('nav')||b.id==='hamb')return;
+  // nav + modal-foot + table-action buttons that don't themselves call api get a quick tick
+  if(b.parentElement && (b.parentElement.classList.contains('nav'))){showLoader();setTimeout(hideLoader,160);}
+},true);
+
+/* ---- boot ---- */
+if(localStorage.getItem(TK)){
+  api('admin.session',{}).then(function(j){enterApp(j.name);})
+    .catch(function(){localStorage.removeItem(TK);document.getElementById('view-auth').classList.remove('hidden');initAuth();});
+}else{ initAuth(); }
+
+}
 </script>
 </body>
 </html>
