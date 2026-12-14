@@ -559,7 +559,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 <script>
 // ======== APP ROUTER: one HTML, two apps ========
 // ?app=admin -> Admin Panel ; otherwise -> Employee app.
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbyPtM3PHZlpdqoG5Iou-l7--9r7ToKT4rqn5saxwE6qmGpP4f6ie06ay3BYUAjvLtTDdw/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbzdy-t-Ex5wPKYnA99a6kWpZ2qi4wPxGLD-S53wtoWTG0seLw5unaNg4VStnTjlArYGdw/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -657,7 +657,6 @@ function readUploadStore(){
 }
 function writeUploadStore(store){
   try{
-    // Prune entries older than 7 days
     var cutoff = new Date(); cutoff.setDate(cutoff.getDate()-7);
     var cutKey = localDateKey(cutoff);
     Object.keys(store).forEach(function(k){
@@ -687,7 +686,7 @@ function getLocalUploadsForEmp(empId){
   return out;
 }
 
-// Check if current hour (00:00 - 59:59) already has a photo uploaded
+// Check if current hour (00:00 - 59:59) already has a photo uploaded (server + local)
 function isCurrentHourDone(sess){
   var now = new Date();
   var empId = (sess && sess.profile && sess.profile.empId) || getEmpId();
@@ -695,10 +694,7 @@ function isCurrentHourDone(sess){
   var dKey = localDateKey(now);
   var hKey = localHourKey(now);
 
-  // 1. Local lock for this employee + date + current hour
-  if(empId && getLocalUpload(empId, dKey, hKey)) return true;
-
-  // 2. Server session data for current hour
+  // 1. Server session check first (ensures Phone -> PC cross-device sync)
   if(sess){
     if(sess.openSlot && sess.openTaken){
       var openH = parseHour24(sess.openSlotLabel || sess.openSlot);
@@ -713,6 +709,10 @@ function isCurrentHourDone(sess){
       }
     }
   }
+
+  // 2. Local lock fallback for this employee + date + current hour
+  if(empId && getLocalUpload(empId, dKey, hKey)) return true;
+
   return false;
 }
 
