@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#b06a35">
 <title>SP Mines And Minerals</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,6 +120,13 @@ button.active .ico3d svg{transform:translateY(-3px) scale(1.13);
   background:linear-gradient(135deg,#ffffff 30%,var(--beige) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .user-hero span{display:block;font-size:12px;color:var(--copper2);font-weight:500;margin-top:3px;letter-spacing:.3px}
+
+/* ---- PWA Push Banner ---- */
+.pwa-notif-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,rgba(176,106,53,.18),rgba(23,24,28,.95));
+  border:1px solid rgba(208,138,78,.35);border-radius:14px;padding:11px 14px;margin-bottom:14px;text-align:left}
+.pwa-notif-bar .txt{font-size:12px;color:var(--beige);line-height:1.35}
+.pwa-notif-bar .txt b{color:#fff;display:block;font-size:13px}
 
 /* ---- Cards ---- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
@@ -336,6 +346,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
       <div id="li-id-view" style="padding:14px 16px;border-radius:14px;background:var(--charcoal);border:1px solid var(--line);color:var(--copper2);font-weight:700;letter-spacing:.5px">—</div>
       <input id="li-id" type="hidden">
     </div>
+    <!-- PIN field: opens ONLY when Google Sheet has a PIN for the selected employee -->
     <div id="pinshow" class="field" style="display:none">
       <label>Employee PIN</label>
       <input id="li-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter your PIN">
@@ -365,6 +376,15 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
       <div class="user-hero" id="user-greeting">
         <h1 id="user-greeting-title">Hello User</h1>
         <span id="user-greeting-sub">SP Mines Crusher Monitoring</span>
+      </div>
+
+      <!-- Shown when installed on Home Screen if Notification permission is not yet granted -->
+      <div id="pwa-notif-banner" class="pwa-notif-bar hidden">
+        <div class="txt">
+          <b>Enable Hourly Alerts 🔔</b>
+          <span>Get push reminders every hour on your Home Screen app.</span>
+        </div>
+        <button class="btn sm" id="btn-pwa-allow" style="flex:none">Allow</button>
       </div>
 
       <div class="card">
@@ -483,8 +503,14 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
         <div class="row"><span class="k">Joining Date</span><span class="v" id="p-join">—</span></div>
       </div>
       <div class="card">
-        <h2>Install App</h2>
-        <div class="note" id="install-note">
+        <h2>App &amp; Push Notifications</h2>
+        <div class="row"><span class="k">App Mode</span><span class="v" id="p-pwa-mode">Browser</span></div>
+        <div class="row"><span class="k">Push Notifications</span><span class="v" id="p-notif-stat">Checking…</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn sm" id="btn-enable-notif" style="flex:1">Enable Notifications 🔔</button>
+          <button class="btn sm ghost" id="btn-test-notif" style="flex:1">Test Alert</button>
+        </div>
+        <div class="note" id="install-note" style="margin-top:12px">
           <b>Android:</b> tap menu → <b>Add to Home screen</b>.<br>
           <b>iPhone:</b> Safari → <b>Share</b> → <b>Add To Home Screen</b>.
         </div>
@@ -751,7 +777,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 <div id="mount"></div>
 
 <script>
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbyZ0uhKFmoYTYpeCBMyubgcn9hTkcbp-yYMTpbxhUKkhc_F2oNokVm3AeW3A5-HdhV_pg/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbwdXKYJWMIjUYPsRb3KYwPeLc2sSGSpma5FofMKMsrx6U49ZN6uGLcYD5GDBOAnYBBcxQ/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -767,8 +793,9 @@ function initEmployeeApp(){
 
 var API = "<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 var TOKEN_KEY = 'spmm_emp_token';
-var SESS_CACHE_KEY = 'spmm_emp_sess_cache_v2';
-var HIST_CACHE_KEY = 'spmm_emp_hist_cache_v2';
+var SESS_CACHE_KEY = 'spmm_emp_sess_cache_v3';
+var HIST_CACHE_KEY = 'spmm_emp_hist_cache_v3';
+var NOTIF_SENT_KEY = 'spmm_pwa_notif_sent_v1';
 var state = {
   session: null,
   rosterMap: {},
@@ -780,7 +807,8 @@ var state = {
   countdownTimer: null,
   submitting: false,
   lastTickHour: null,
-  serverDoneMap: {}
+  serverDoneMap: {},
+  swReg: null
 };
 
 try{ localStorage.removeItem('spmm_uploads_v1'); }catch(e){}
@@ -793,6 +821,11 @@ function writeCache(key, val){
 }
 
 function pad2(n){ return n<10 ? '0'+n : ''+n; }
+function fmt12h(h24, min){
+  var ap = h24 >= 12 ? 'PM' : 'AM';
+  var h12 = h24 % 12; if(h12 === 0) h12 = 12;
+  return pad2(h12) + ':' + pad2(min || 0) + ' ' + ap;
+}
 function getIST(){
   var d = new Date(Date.now() + 330 * 60000);
   var yyyy = d.getUTCFullYear();
@@ -867,6 +900,173 @@ function resolveUploadedStatus(rawStatus, scheduled, uploadTime){
 }
 function badgeClass(st){
   return {'On Time':'b-ontime','Late':'b-late','Missed':'b-missed','Pending':'b-pending'}[st] || 'b-pending';
+}
+
+/* ============ ADD TO HOME SCREEN (PWA) PUSH NOTIFICATIONS ============ */
+function isStandalonePWA(){
+  try{
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+           (window.navigator && window.navigator.standalone === true) ||
+           (document.referrer && document.referrer.indexOf('android-app://') === 0);
+  }catch(e){ return false; }
+}
+
+function updatePwaNotificationUI(){
+  var standalone = isStandalonePWA();
+  var supported = ('Notification' in window);
+  var perm = supported ? Notification.permission : 'unsupported';
+
+  var modeEl = document.getElementById('p-pwa-mode');
+  if(modeEl) modeEl.textContent = standalone ? 'Installed App (Home Screen) ✓' : 'Web Browser';
+
+  var statEl = document.getElementById('p-notif-stat');
+  if(statEl){
+    if(!supported) statEl.textContent = 'Not Supported';
+    else if(perm === 'granted') statEl.textContent = 'Active 🔔';
+    else if(perm === 'denied') statEl.textContent = 'Blocked in Settings';
+    else statEl.textContent = 'Off (Tap Enable)';
+  }
+
+  var banner = document.getElementById('pwa-notif-banner');
+  if(banner){
+    banner.classList.toggle('hidden', !(standalone && supported && perm === 'default'));
+  }
+}
+
+function requestPwaNotifications(silent){
+  if(!('Notification' in window)){
+    if(!silent) toast('Notifications not supported on this browser.', true);
+    return Promise.resolve('unsupported');
+  }
+  if(Notification.permission === 'granted'){
+    updatePwaNotificationUI();
+    return Promise.resolve('granted');
+  }
+  if(Notification.permission === 'denied'){
+    updatePwaNotificationUI();
+    if(!silent) toast('Notifications blocked. Allow them in phone/browser settings.', true);
+    return Promise.resolve('denied');
+  }
+  return Notification.requestPermission().then(function(res){
+    updatePwaNotificationUI();
+    if(res === 'granted' && !silent){
+      sendPwaPush('SP Mines Alerts Enabled 🔔', 'You will receive hourly photo reminders on your Home Screen app.', 'spmm-welcome');
+      toast('Push notifications enabled!');
+    }
+    return res;
+  }).catch(function(){ return 'default'; });
+}
+
+function sendPwaPush(title, body, tag){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  var opts = {
+    body: body,
+    tag: tag || ('spmm-' + Date.now()),
+    renotify: true,
+    vibrate: [200, 100, 200]
+  };
+  try{
+    if(state.swReg && state.swReg.showNotification){
+      state.swReg.showNotification(title, opts);
+      return;
+    }
+    if(navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){
+        if(reg && reg.showNotification) reg.showNotification(title, opts);
+        else new Notification(title, opts);
+      }).catch(function(){
+        try{ new Notification(title, opts); }catch(e){}
+      });
+      return;
+    }
+    new Notification(title, opts);
+  }catch(e){}
+}
+
+function wasNotifSent(key){
+  var store = readCache(NOTIF_SENT_KEY) || {};
+  return !!store[key];
+}
+function markNotifSent(key){
+  var store = readCache(NOTIF_SENT_KEY) || {};
+  var today = getIST().date;
+  Object.keys(store).forEach(function(k){
+    if(k.indexOf(today) < 0) delete store[k];
+  });
+  store[key] = 1;
+  writeCache(NOTIF_SENT_KEY, store);
+}
+
+function checkHourlyPwaNotifications(){
+  // Only push notifications when added to Home Screen (standalone PWA) & permission granted
+  if(!isStandalonePWA()) return;
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  var j = state.session;
+  if(!j || !j.profile || !j.monitoringEnabled) return;
+  if(isCurrentHourDone(j)) return;
+
+  var ist = getIST();
+  var startH = parseHour24((j.schedule && j.schedule.start) || '05:00');
+  var endH   = parseHour24((j.schedule && j.schedule.end)   || '18:00');
+  if(ist.hour < startH || ist.hour > endH) return;
+
+  var winMin = Math.max(1, Number((j.schedule && j.schedule.window) || 10));
+  var empId = getEmpId();
+  var empName = j.profile.name || 'Employee';
+  var slotLbl = fmt12h(ist.hour, 0);
+  var baseKey = empId + '|' + ist.date + '|' + pad2(ist.hour);
+
+  // 1. New hour started (00 to 02 min)
+  if(ist.min >= 0 && ist.min <= 2 && !wasNotifSent(baseKey + '|start')){
+    markNotifSent(baseKey + '|start');
+    sendPwaPush(
+      '⏰ Hourly Photo Due (' + slotLbl + ')',
+      'Hello ' + empName + ', please capture & upload your ' + slotLbl + ' crusher site photo within ' + winMin + ' mins.',
+      baseKey + '-start'
+    );
+  }
+  // 2. 2 minutes before On-Time window closes
+  else if(winMin >= 4 && ist.min === (winMin - 2) && !wasNotifSent(baseKey + '|win')){
+    markNotifSent(baseKey + '|win');
+    sendPwaPush(
+      '⚠️ On-Time Window Closing (' + slotLbl + ')',
+      'Only 2 minutes left to submit your ' + slotLbl + ' photo On Time!',
+      baseKey + '-win'
+    );
+  }
+  // 3. 10 minutes before hour expires (50th minute)
+  else if(ist.min === 50 && !wasNotifSent(baseKey + '|last10')){
+    markNotifSent(baseKey + '|last10');
+    sendPwaPush(
+      '🚨 Last 10 Mins for ' + slotLbl + ' Slot',
+      'Upload your photo before ' + pad2(ist.hour) + ':59 so the slot is not marked Missed.',
+      baseKey + '-last10'
+    );
+  }
+}
+
+document.getElementById('btn-pwa-allow').onclick = function(){ requestPwaNotifications(false); };
+document.getElementById('btn-enable-notif').onclick = function(){ requestPwaNotifications(false); };
+document.getElementById('btn-test-notif').onclick = function(){
+  requestPwaNotifications(true).then(function(res){
+    if(res === 'granted'){
+      var nm = (state.session && state.session.profile && state.session.profile.name) || 'User';
+      sendPwaPush('SP Mines Alert 🔔', 'Hello ' + nm + '! Hourly photo notifications are working.', 'spmm-test-' + Date.now());
+      toast('Test notification sent!');
+    } else {
+      toast('Please allow notifications first.', true);
+    }
+  });
+};
+
+// Auto-trigger notification permission when running as installed Home Screen PWA
+if(isStandalonePWA()){
+  setTimeout(function(){ requestPwaNotifications(true); }, 800);
+  document.addEventListener('click', function _pwaGesture(){
+    if('Notification' in window && Notification.permission === 'default'){
+      requestPwaNotifications(true);
+    }
+  }, { once: true });
 }
 
 function markServerDone(empId, dateStr, hour24, rec){
@@ -983,6 +1183,7 @@ function tab(name){
   document.querySelectorAll('.tabbar button').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-tab')===name);
   });
+  if(name==='profile') updatePwaNotificationUI();
 }
 
 function updNet(){
@@ -992,12 +1193,14 @@ function updNet(){
 }
 window.addEventListener('online',updNet); window.addEventListener('offline',updNet);
 
-var ROSTER_KEY='spmm_roster_v2';
+/* ============ DYNAMIC PIN VISIBILITY FROM GOOGLE SHEET ============ */
+var ROSTER_KEY='spmm_roster_v3';
 function syncPinFieldUI(empId){
   var pinBox = document.getElementById('pinshow');
   var pinInp = document.getElementById('li-pin');
-  var emp = state.rosterMap[empId];
-  if(empId && emp && emp.hasPin){
+  var emp = empId ? state.rosterMap[empId] : null;
+  // Open PIN field ONLY if Google Sheet has a PIN for this employee; otherwise keep hidden
+  if(emp && emp.hasPin === true){
     pinBox.style.display = 'block';
   } else {
     pinBox.style.display = 'none';
@@ -1008,7 +1211,11 @@ function fillRoster(list){
   var sel=document.getElementById('li-name');
   var prevVal = sel.value;
   state.rosterMap = {};
-  if(!list||!list.length){ sel.innerHTML='<option value="">No employees yet — ask admin</option>'; return; }
+  if(!list||!list.length){
+    sel.innerHTML='<option value="">No employees yet — ask admin</option>';
+    syncPinFieldUI('');
+    return;
+  }
   sel.innerHTML='<option value="">— Select your name —</option>';
   list.forEach(function(e){
     state.rosterMap[e.empId] = e;
@@ -1019,15 +1226,30 @@ function fillRoster(list){
     syncPinFieldUI(prevVal);
   }
 }
-function loadRoster(){
+function loadRoster(focusPinAfter){
   var cached=readCache(ROSTER_KEY);
   if(cached&&cached.length) fillRoster(cached);
   showFastBar();
   fetch(API,{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},
     body:JSON.stringify({action:'emp.roster',token:null,payload:{_ts:Date.now()}})})
     .then(function(r){return r.json();})
-    .then(function(j){ hideFastBar(); if(j.ok){ writeCache(ROSTER_KEY,j.roster); fillRoster(j.roster); } })
-    .catch(function(){ hideFastBar(); if(!cached) document.getElementById('li-name').innerHTML='<option value="">Could not load names</option>'; });
+    .then(function(j){
+      hideFastBar();
+      if(j.ok){
+        writeCache(ROSTER_KEY,j.roster);
+        fillRoster(j.roster);
+        var curId = document.getElementById('li-name').value;
+        syncPinFieldUI(curId);
+        if(focusPinAfter && curId && state.rosterMap[curId] && state.rosterMap[curId].hasPin){
+          var pinInp = document.getElementById('li-pin');
+          if(pinInp) pinInp.focus();
+        }
+      }
+    })
+    .catch(function(){
+      hideFastBar();
+      if(!cached) document.getElementById('li-name').innerHTML='<option value="">Could not load names</option>';
+    });
 }
 document.getElementById('li-name').addEventListener('change',function(){
   var id=this.value;
@@ -1037,8 +1259,12 @@ document.getElementById('li-name').addEventListener('change',function(){
   var pinInp = document.getElementById('li-pin');
   if(pinInp) pinInp.value = '';
   syncPinFieldUI(id);
-  if(id && state.rosterMap[id] && state.rosterMap[id].hasPin && pinInp){
-    setTimeout(function(){ pinInp.focus(); }, 60);
+  if(id){
+    // Live check against Google Sheet so newly added/removed PIN reflects immediately
+    loadRoster(true);
+    if(state.rosterMap[id] && state.rosterMap[id].hasPin && pinInp){
+      setTimeout(function(){ pinInp.focus(); }, 60);
+    }
   }
 });
 document.getElementById('li-pin').addEventListener('keydown',function(e){
@@ -1049,7 +1275,7 @@ document.getElementById('btn-login').onclick=function(){
   if(!id){toast('Select your name',true);return;}
   var emp = state.rosterMap[id];
   var pinInp = document.getElementById('li-pin');
-  var pin = pinInp ? pinInp.value.trim() : '';
+  var pin = (emp && emp.hasPin && pinInp) ? pinInp.value.trim() : '';
   if(emp && emp.hasPin && !pin){
     document.getElementById('pinshow').style.display = 'block';
     toast('Enter your PIN to continue', true);
@@ -1064,6 +1290,7 @@ document.getElementById('btn-login').onclick=function(){
     writeCache(SESS_CACHE_KEY, j);
     state.serverDoneMap = {};
     state.session=j; show('view-app'); tab('dash'); renderDash(j); updNet();
+    if(isStandalonePWA()) requestPwaNotifications(true);
     if(!isCurrentHourDone(j)) syncHistoryLock();
   }).catch(function(e){
     btn.disabled=false;
@@ -1087,7 +1314,7 @@ function forceReloginWithMessage(msg){
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(SESS_CACHE_KEY);
   show('view-login');
-  loadRoster();
+  loadRoster(false);
   if(msg) toast(msg, true);
 }
 
@@ -1150,6 +1377,9 @@ function updateSlotCountdown(){
       lbl.textContent = 'Current hour open — Tap to capture photo';
     }
   }
+
+  // Trigger Home Screen PWA Push Notification checks
+  checkHourlyPwaNotifications();
 }
 
 function startCountdownTimer(){
@@ -1174,6 +1404,8 @@ function renderDash(j){
   set('d-date',j.date); set('d-hours',j.schedule.start+' – '+j.schedule.end);
   set('p-name',p.name); set('p-id',p.empId); set('p-desg',p.designation||'—');
   set('p-mob',p.mobile||'—'); set('p-join',fmtJoin(p.joining));
+
+  updatePwaNotificationUI();
 
   if(Array.isArray(j.uploadedHours)){
     j.uploadedHours.forEach(function(hr){
@@ -1400,6 +1632,14 @@ document.getElementById('btn-submit').onclick=function(){
       gpsStatus: j.gpsStatus || 'Recorded'
     });
 
+    if(isStandalonePWA()){
+      sendPwaPush(
+        '📸 Photo Upload Done — ' + empName,
+        finalSched + ' photo uploaded (' + finalStatus + ') at ' + finalUpload + '.',
+        empId + '|' + srvDate + '|' + pad2(srvHour) + '|done'
+      );
+    }
+
     refreshDash();
   }).catch(function(e){
     state.submitting = false;
@@ -1553,18 +1793,21 @@ document.getElementById('btn-logout').onclick=function(){
   closeUploadPopup();
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(SESS_CACHE_KEY);
-  stopCam(); loadRoster(); show('view-login');
+  stopCam(); loadRoster(false); show('view-login');
 };
 
 document.getElementById('btn-install-help').onclick=function(){
   toast('Android: menu → Add to Home screen. iPhone: Share → Add To Home Screen.');
 };
 
+/* ============ SERVICE WORKER & MANIFEST ============ */
 (function(){
   try{
     var sameOrigin = (API.indexOf(location.origin)===0);
     if(sameOrigin && 'serviceWorker' in navigator){
-      navigator.serviceWorker.register(API+'?file=sw').catch(function(){});
+      navigator.serviceWorker.register(API+'?file=sw').then(function(reg){
+        state.swReg = reg;
+      }).catch(function(){});
     } else if('serviceWorker' in navigator && location.protocol==='https:'){
       if(navigator.serviceWorker.getRegistrations){
         navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});
@@ -1584,7 +1827,7 @@ function tickClock(){
 setInterval(tickClock,1000); tickClock();
 
 updNet();
-if(localStorage.getItem(TOKEN_KEY)) loadSession(); else { show('view-login'); loadRoster(); }
+if(localStorage.getItem(TOKEN_KEY)) loadSession(); else { show('view-login'); loadRoster(false); }
 setInterval(function(){ if(!document.getElementById('view-app').classList.contains('hidden')
   && !document.getElementById('tab-dash').classList.contains('hidden')) refreshDash(); },30000);
 
@@ -1799,9 +2042,12 @@ function collectEmp_(){
     pin:mval('f-pin'),joining:mval('f-join'),status:mval('f-status')};
 }
 window.resetPin=function(id){
-  modal('Reset PIN — '+id,'<div class="field"><label>New Password / Pin</label><input id="f-newpin" placeholder="Enter new PIN"></div>',[
+  modal('Manage PIN — '+id,'<div class="field"><label>New Password / Pin</label><input id="f-newpin" placeholder="Enter new PIN"></div>',[
     {label:'Cancel',close:true},
-    {label:'Reset',onClick:function(){
+    {label:'Remove PIN',cls:'danger',onClick:function(){
+      api('admin.emp.resetpin',{empId:id,pin:'',clear:true}).then(function(j){toast(j.message);closeModal();})
+        .catch(function(e){toast(e.message,true);}); return false;},close:false},
+    {label:'Save PIN',onClick:function(){
       api('admin.emp.resetpin',{empId:id,pin:mval('f-newpin')}).then(function(j){toast(j.message);closeModal();})
         .catch(function(e){toast(e.message,true);}); return false;},close:false}]);
 };
