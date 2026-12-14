@@ -559,7 +559,9 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 <script>
 // ======== APP ROUTER: one HTML, two apps ========
 // ?app=admin -> Admin Panel ; otherwise -> Employee app.
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbzdy-t-Ex5wPKYnA99a6kWpZ2qi4wPxGLD-S53wtoWTG0seLw5unaNg4VStnTjlArYGdw/exec";
+// API: GAS fills <?= webAppUrl ?> when served by Apps Script. If this file is
+// hosted elsewhere (e.g. GitHub Pages), the template stays literal -> use fallback.
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbzZlPYWBtt-7dMYMasCly7v5bwMiuPyWlxwql8kv5FaDfliBk5qxKpsxtCbW_VvKrVrpg/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -576,21 +578,42 @@ function initEmployeeApp(){
 // ============ CONFIG ============
 var API = "<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 var TOKEN_KEY = 'spmm_emp_token';
-var UPLOADS_KEY = 'spmm_uploads_v1';
-var state = { session:null, stream:null, lastPhoto:null, gps:null, countdownTimer:null, submitting:false, lastTickHour:null };
+var state = {
+  session: null,
+  stream: null,
+  lastPhoto: null,
+  gps: null,
+  countdownTimer: null,
+  submitting: false,
+  lastTickHour: null,
+  serverDoneMap: {}
+};
 
-// ============ HOURLY LOCK & STATUS HELPERS ============
+// Clear any legacy local-only lock cache so Phone & PC always stay 100% synced with Google Sheet
+try{ localStorage.removeItem('spmm_uploads_v1'); }catch(e){}
+
+// ============ EXACT IST TIME & STATUS HELPERS ============
 function pad2(n){ return n<10 ? '0'+n : ''+n; }
-function localDateKey(d){
-  d = d || new Date();
-  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-}
-function localHourKey(d){
-  d = d || new Date();
-  return pad2(d.getHours());
+function getIST(){
+  // Exact Asia/Kolkata (UTC+05:30) independent of PC/Phone local timezone
+  var d = new Date(Date.now() + 330 * 60000);
+  var yyyy = d.getUTCFullYear();
+  var mm   = d.getUTCMonth() + 1;
+  var dd   = d.getUTCDate();
+  var hh   = d.getUTCHours();
+  var mi   = d.getUTCMinutes();
+  var ss   = d.getUTCSeconds();
+  return {
+    date: yyyy + '-' + pad2(mm) + '-' + pad2(dd),
+    hour: hh,
+    hourKey: pad2(hh),
+    min: mi,
+    sec: ss
+  };
 }
 function getEmpId(){
-  return (state.session && state.session.profile && state.session.profile.empId) ? String(state.session.profile.empId) : '';
+  return (state.session && state.session.profile && state.session.profile.empId)
+    ? String(state.session.profile.empId).trim().toUpperCase() : '';
 }
 function normDateKey(str){
   if(!str) return '';
@@ -599,15 +622,14 @@ function normDateKey(str){
   if(m1) return m1[1]+'-'+pad2(parseInt(m1[2],10))+'-'+pad2(parseInt(m1[3],10));
   var m2 = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
   if(m2) return m2[3]+'-'+pad2(parseInt(m2[2],10))+'-'+pad2(parseInt(m2[1],10));
-  var d = new Date(s);
-  if(!isNaN(d.getTime())) return localDateKey(d);
   return s;
 }
 function parseHour24(str){
-  if(!str) return -1;
-  var m = String(str).trim().match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+  if(str===undefined || str===null || str==='') return -1;
+  if(typeof str === 'number' && str >= 0 && str <= 23) return str;
+  var m = String(str).trim().match(/(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(AM|PM)?/i);
   if(!m) return -1;
-  var h = parseInt(m[1],10);
+  var h = parseInt(m[1], 10);
   var ap = m[3] ? m[3].toUpperCase() : '';
   if(ap==='PM' && h<12) h+=12;
   if(ap==='AM' && h===12) h=0;
@@ -617,7 +639,7 @@ function parseMinutesOfDay(str){
   if(!str) return -1;
   var m = String(str).trim().match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
   if(!m) return -1;
-  var h = parseInt(m[1],10), min = parseInt(m[2],10);
+  var h = parseInt(m[1], 10), min = parseInt(m[2], 10);
   var ap = m[3] ? m[3].toUpperCase() : '';
   if(ap==='PM' && h<12) h+=12;
   if(ap==='AM' && h===12) h=0;
@@ -642,78 +664,76 @@ function resolveUploadedStatus(rawStatus, scheduled, uploadTime){
   var win = (state.session && state.session.schedule && Number(state.session.schedule.window)) || 10;
   var sm = parseMinutesOfDay(scheduled);
   var um = parseMinutesOfDay(uploadTime);
-  if(sm>=0 && um>=0){
-    return (um - sm <= win) ? 'On Time' : 'Late';
-  }
+  if(sm>=0 && um>=0) return (um - sm <= win) ? 'On Time' : 'Late';
   return 'On Time';
 }
 function badgeClass(st){
   return {'On Time':'b-ontime','Late':'b-late','Missed':'b-missed','Pending':'b-pending'}[st] || 'b-pending';
 }
 
-// Local record store for uploaded hours (prevents duplicate hourly upload & fixes Pending lag)
-function readUploadStore(){
-  try{ return JSON.parse(localStorage.getItem(UPLOADS_KEY)||'{}') || {}; }catch(e){ return {}; }
+// Record server-confirmed uploaded hour in memory
+function markServerDone(empId, dateStr, hour24, rec){
+  if(!empId || !dateStr || hour24 < 0) return;
+  var k = String(empId).trim().toUpperCase() + '|' + normDateKey(dateStr) + '|' + pad2(hour24);
+  state.serverDoneMap[k] = rec || { status: 'On Time' };
 }
-function writeUploadStore(store){
-  try{
-    var cutoff = new Date(); cutoff.setDate(cutoff.getDate()-7);
-    var cutKey = localDateKey(cutoff);
-    Object.keys(store).forEach(function(k){
-      if(store[k] && store[k].date && store[k].date < cutKey) delete store[k];
-    });
-    localStorage.setItem(UPLOADS_KEY, JSON.stringify(store));
-  }catch(e){}
-}
-function saveLocalUpload(empId, dKey, hKey, rec){
-  if(!empId) return;
-  var store = readUploadStore();
-  store[empId+'|'+dKey+'|'+hKey] = rec;
-  writeUploadStore(store);
-}
-function getLocalUpload(empId, dKey, hKey){
-  if(!empId) return null;
-  var store = readUploadStore();
-  return store[empId+'|'+dKey+'|'+hKey] || null;
-}
-function getLocalUploadsForEmp(empId){
-  if(!empId) return [];
-  var store = readUploadStore(), out = [];
-  var prefix = empId + '|';
-  Object.keys(store).forEach(function(k){
-    if(k.indexOf(prefix)===0 && store[k]) out.push(store[k]);
-  });
-  return out;
+function getServerDone(empId, dateStr, hour24){
+  if(!empId || !dateStr || hour24 < 0) return null;
+  var k = String(empId).trim().toUpperCase() + '|' + normDateKey(dateStr) + '|' + pad2(hour24);
+  return state.serverDoneMap[k] || null;
 }
 
-// Check if current hour (00:00 - 59:59) already has a photo uploaded (server + local)
+// SERVER-FIRST check: returns true if current IST hour is already uploaded on ANY device (Phone or PC)
 function isCurrentHourDone(sess){
-  var now = new Date();
-  var empId = (sess && sess.profile && sess.profile.empId) || getEmpId();
-  var curH = now.getHours();
-  var dKey = localDateKey(now);
-  var hKey = localHourKey(now);
+  var ist = getIST();
+  var empId = (sess && sess.profile && sess.profile.empId) ? String(sess.profile.empId).trim().toUpperCase() : getEmpId();
 
-  // 1. Server session check first (ensures Phone -> PC cross-device sync)
   if(sess){
-    if(sess.openSlot && sess.openTaken){
-      var openH = parseHour24(sess.openSlotLabel || sess.openSlot);
-      if(openH < 0 || openH === curH) return true;
-    }
+    var srvHour = (sess.serverHour !== undefined && sess.serverHour !== null) ? Number(sess.serverHour) : ist.hour;
+    // 1. Direct server flag
+    if(sess.openTaken === true && srvHour === ist.hour) return true;
+
+    // 2. Explicit uploadedHours array from server
+    if(Array.isArray(sess.uploadedHours) && sess.uploadedHours.indexOf(ist.hour) >= 0) return true;
+
+    // 3. Today's slots from server
     if(Array.isArray(sess.slots)){
       for(var i=0; i<sess.slots.length; i++){
         var s = sess.slots[i];
-        var sh = parseHour24(s.scheduledLabel || s.scheduled);
+        var sh = (s.hour24 !== undefined) ? Number(s.hour24) : parseHour24(s.scheduledLabel || s.scheduled);
         var st = normStatus(s.status);
-        if(sh === curH && (st==='On Time' || st==='Late')) return true;
+        if(sh === ist.hour && (st==='On Time' || st==='Late' || hasRealTime(s.uploadTime))) return true;
       }
     }
   }
 
-  // 2. Local lock fallback for this employee + date + current hour
-  if(empId && getLocalUpload(empId, dKey, hKey)) return true;
+  // 4. Server-synced history map
+  if(empId && getServerDone(empId, ist.date, ist.hour)) return true;
 
   return false;
+}
+
+// Background cross-check against emp.history so PC locks even if an older session response didn't set openTaken
+function syncHistoryLock(){
+  var empId = getEmpId();
+  if(!empId) return;
+  api('emp.history', {}, true).then(function(j){
+    var ist = getIST();
+    var foundCurrent = false;
+    (j.history || []).forEach(function(h){
+      var dKey = normDateKey(h.date);
+      var hr = (h.hour24 !== undefined) ? Number(h.hour24) : parseHour24(h.scheduled || h.uploadTime);
+      if(dKey && hr >= 0 && (hasRealTime(h.uploadTime) || normStatus(h.status)==='On Time' || normStatus(h.status)==='Late')){
+        var st = resolveUploadedStatus(h.status, h.scheduled, h.uploadTime);
+        markServerDone(empId, dKey, hr, { scheduled: h.scheduled, uploadTime: h.uploadTime, status: st });
+        if(dKey === ist.date && hr === ist.hour) foundCurrent = true;
+      }
+    });
+    if(foundCurrent && state.session){
+      state.session.openTaken = true;
+      renderDash(state.session);
+    }
+  }).catch(function(){});
 }
 
 // ============ LOADING OVERLAY (every click) ============
@@ -722,8 +742,8 @@ function showLoader(){ _busy++; document.getElementById('loader').classList.add(
 function hideLoader(){ _busy=Math.max(0,_busy-1); if(_busy===0) document.getElementById('loader').classList.remove('on'); }
 
 // ============ API (text/plain to dodge CORS preflight) ============
-function api(action, payload){
-  showLoader();
+function api(action, payload, silent){
+  if(!silent) showLoader();
   var bodyPayload = Object.assign({}, payload||{}, { _ts: Date.now() });
   return fetch(API, {
     method:'POST',
@@ -731,8 +751,8 @@ function api(action, payload){
     headers:{'Content-Type':'text/plain;charset=utf-8'},
     body:JSON.stringify({action:action, token:localStorage.getItem(TOKEN_KEY)||null, payload:bodyPayload})
   }).then(function(r){return r.json();})
-    .then(function(j){ hideLoader(); if(!j.ok) throw new Error(j.error||'Request failed'); return j; })
-    .catch(function(e){ hideLoader(); throw e; });
+    .then(function(j){ if(!silent) hideLoader(); if(!j.ok) throw new Error(j.error||'Request failed'); return j; })
+    .catch(function(e){ if(!silent) hideLoader(); throw e; });
 }
 
 // ============ TOAST ============
@@ -768,6 +788,7 @@ function fillRoster(list){
   sel.innerHTML='<option value="">— Select your name —</option>';
   list.forEach(function(e){ sel.innerHTML+='<option value="'+e.empId+'">'+e.name+'</option>'; });
 }
+// Load roster: show cached names INSTANTLY, refresh from server in background.
 function loadRoster(){
   var cached=null;
   try{ cached=JSON.parse(localStorage.getItem(ROSTER_KEY)||'null'); }catch(e){}
@@ -778,6 +799,7 @@ function loadRoster(){
     .then(function(j){ if(j.ok){ localStorage.setItem(ROSTER_KEY,JSON.stringify(j.roster)); fillRoster(j.roster); } })
     .catch(function(){ if(!cached) document.getElementById('li-name').innerHTML='<option value="">Could not load names</option>'; });
 }
+// When name chosen, show its Employee Id.
 document.getElementById('li-name').addEventListener('change',function(){
   var id=this.value;
   document.getElementById('li-id').value=id;
@@ -789,7 +811,9 @@ document.getElementById('btn-login').onclick=function(){
   if(!id){toast('Select your name',true);return;}
   api('emp.login',{empId:id}).then(function(j){
     localStorage.setItem(TOKEN_KEY,j.token);
+    state.serverDoneMap = {};
     state.session=j; show('view-app'); tab('dash'); renderDash(j); updNet();
+    if(!isCurrentHourDone(j)) syncHistoryLock();
   }).catch(function(e){toast(e.message,true);});
 };
 document.getElementById('link-admin').onclick=function(e){
@@ -800,30 +824,31 @@ document.getElementById('link-admin').onclick=function(e){
 // ============ SESSION LOAD ============
 function loadSession(){
   api('emp.session',{}).then(function(j){
+    state.serverDoneMap = {};
     state.session=j; show('view-app'); tab('dash'); renderDash(j); updNet();
-  }).catch(function(e){
+    if(!isCurrentHourDone(j)) syncHistoryLock();
+  }).catch(function(){
     localStorage.removeItem(TOKEN_KEY); show('view-login'); loadRoster();
   });
 }
 
-// ============ HOURLY COUNTDOWN & LOCK UI ============
+// ============ HOURLY COUNTDOWN & LOCK UI (IST) ============
 function updateSlotCountdown(){
   var j = state.session;
   if(!j) return;
-  var now = new Date();
-  var curH = now.getHours();
+  var ist = getIST();
 
-  // Hour rolled over (past 00:59:59 -> new hour started): unlock and refresh
-  if(state.lastTickHour !== null && state.lastTickHour !== curH){
-    state.lastTickHour = curH;
-    renderDash(j);
-    refreshDash();
+  // New hour started -> clear previous hour state & pull fresh server session
+  if(state.lastTickHour !== null && state.lastTickHour !== ist.hour){
+    state.lastTickHour = ist.hour;
+    state.serverDoneMap = {};
+    refreshDash(true);
     return;
   }
-  state.lastTickHour = curH;
+  state.lastTickHour = ist.hour;
 
-  var remMin = 59 - now.getMinutes();
-  var remSec = 59 - now.getSeconds();
+  var remMin = 59 - ist.min;
+  var remSec = 59 - ist.sec;
   var cdStr = '00:' + pad2(remMin) + ':' + pad2(remSec);
 
   var done = isCurrentHourDone(j);
@@ -852,7 +877,7 @@ function updateSlotCountdown(){
 
 function startCountdownTimer(){
   if(state.countdownTimer) clearInterval(state.countdownTimer);
-  state.lastTickHour = new Date().getHours();
+  state.lastTickHour = getIST().hour;
   updateSlotCountdown();
   state.countdownTimer = setInterval(updateSlotCountdown, 1000);
 }
@@ -860,8 +885,8 @@ function startCountdownTimer(){
 // ============ DASHBOARD RENDER ============
 function renderDash(j){
   var p=j.profile;
-  var empId = String(p.empId||'');
-  var todayKey = localDateKey(new Date());
+  var empId = String(p.empId||'').trim().toUpperCase();
+  var todayKey = normDateKey(j.serverDate || j.date) || getIST().date;
 
   document.getElementById('hdr-name').textContent=p.name;
   set('d-name',p.name); set('d-id',p.empId); set('d-desg',p.designation||'—');
@@ -869,18 +894,29 @@ function renderDash(j){
   set('p-name',p.name); set('p-id',p.empId); set('p-desg',p.designation||'—');
   set('p-mob',p.mobile||'—'); set('p-join',fmtJoin(p.joining));
 
-  // Reconcile slots with local uploads so uploaded hour never stays Pending
+  // Sync uploaded hours returned by server
+  if(Array.isArray(j.uploadedHours)){
+    j.uploadedHours.forEach(function(hr){
+      if(!getServerDone(empId, todayKey, Number(hr))){
+        markServerDone(empId, todayKey, Number(hr), { status: 'On Time' });
+      }
+    });
+  }
+
+  // Slot list
   var sl=document.getElementById('slotlist'); sl.innerHTML='';
   var counts = { onTime:0, late:0, missed:0, pending:0 };
   var reconciled = false;
 
   (j.slots||[]).forEach(function(s){
     var st = normStatus(s.status);
-    var sh = parseHour24(s.scheduledLabel || s.scheduled);
-    if((st==='Pending' || st==='Missed') && sh>=0){
-      var loc = getLocalUpload(empId, todayKey, pad2(sh));
-      if(loc){
-        st = resolveUploadedStatus(loc.status, s.scheduledLabel || loc.scheduled, loc.uploadTime);
+    var sh = (s.hour24 !== undefined) ? Number(s.hour24) : parseHour24(s.scheduledLabel || s.scheduled);
+    if(st==='On Time' || st==='Late'){
+      markServerDone(empId, todayKey, sh, { scheduled: s.scheduledLabel, uploadTime: s.uploadTime, status: st });
+    } else if(sh >= 0){
+      var srv = getServerDone(empId, todayKey, sh);
+      if(srv){
+        st = resolveUploadedStatus(srv.status, s.scheduledLabel || srv.scheduled, srv.uploadTime);
         reconciled = true;
       }
     }
@@ -911,12 +947,31 @@ document.querySelectorAll('.tabbar button').forEach(function(b){
   b.onclick=function(){
     var name=b.getAttribute('data-tab'); tab(name);
     if(name==='hist') loadHistory();
-    if(name==='dash') refreshDash();
+    if(name==='dash') refreshDash(false);
   };
 });
-function refreshDash(){ api('emp.session',{}).then(function(j){state.session=j;renderDash(j);}).catch(function(){}); }
+function refreshDash(silent){
+  if(!localStorage.getItem(TOKEN_KEY)) return;
+  api('emp.session', {}, !!silent).then(function(j){
+    state.session = j;
+    renderDash(j);
+    if(!isCurrentHourDone(j)) syncHistoryLock();
+  }).catch(function(){});
+}
 
-// ============ CAMERA ============
+// Instant cross-device sync whenever user returns to PC/Phone tab
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && localStorage.getItem(TOKEN_KEY) && !document.getElementById('view-app').classList.contains('hidden')){
+    refreshDash(true);
+  }
+});
+window.addEventListener('focus', function(){
+  if(localStorage.getItem(TOKEN_KEY) && !document.getElementById('view-app').classList.contains('hidden')){
+    refreshDash(true);
+  }
+});
+
+// ============ CAMERA (with live server pre-check) ============
 state.facing='environment';
 document.getElementById('btn-capture').onclick=function(){ openCamera(); };
 function openCamera(){
@@ -925,7 +980,18 @@ function openCamera(){
     updateSlotCountdown();
     return;
   }
-  tab('cam'); resetCam(); startGps(); startStream();
+  // Live server verification before opening camera (catches Phone upload immediately on PC)
+  api('emp.session', {}).then(function(j){
+    state.session = j;
+    renderDash(j);
+    if(isCurrentHourDone(j)){
+      toast('Photo upload done for this hour. Please wait for the next hour.', true);
+      return;
+    }
+    tab('cam'); resetCam(); startGps(); startStream();
+  }).catch(function(e){
+    toast(e.message, true);
+  });
 }
 function startStream(){
   stopCam();
@@ -1004,23 +1070,20 @@ document.getElementById('btn-submit').onclick=function(){
     submitBtn.disabled = false;
     stopCam();
 
-    var now = new Date();
-    var dKey = localDateKey(now);
-    var hKey = localHourKey(now);
-    var fallbackUpload = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
-    var finalUpload = hasRealTime(j.uploadTime) ? j.uploadTime : fallbackUpload;
-    var finalSched = j.scheduled || (sess && sess.openSlotLabel) || (hKey+':00');
+    var ist = getIST();
+    var finalUpload = hasRealTime(j.uploadTime) ? j.uploadTime : (pad2(ist.hour)+':'+pad2(ist.min));
+    var finalSched = j.scheduled || (sess && sess.openSlotLabel) || (ist.hourKey+':00');
     var finalStatus = resolveUploadedStatus(j.status, finalSched, finalUpload);
+    var srvDate = j.serverDate || ist.date;
+    var srvHour = (j.serverHour !== undefined) ? Number(j.serverHour) : ist.hour;
 
-    // Lock current hour & store exact status so History / Dashboard never show Pending
-    saveLocalUpload(getEmpId(), dKey, hKey, {
-      date: dKey,
-      displayDate: (sess && sess.date) || dKey,
-      hour: now.getHours(),
-      scheduled: finalSched,
-      uploadTime: finalUpload,
-      status: finalStatus
+    markServerDone(getEmpId(), srvDate, srvHour, {
+      scheduled: finalSched, uploadTime: finalUpload, status: finalStatus
     });
+    if(state.session){
+      state.session.openTaken = true;
+      state.session.serverHour = srvHour;
+    }
 
     set('c-sched', finalSched);
     set('c-upload', finalUpload);
@@ -1028,15 +1091,17 @@ document.getElementById('btn-submit').onclick=function(){
     set('c-gps', j.gpsStatus || 'Recorded');
     tab('confirm');
 
-    if(state.session) renderDash(state.session);
-    refreshDash();
+    refreshDash(true);
   }).catch(function(e){
     state.submitting = false;
     submitBtn.disabled = false;
     toast(e.message,true);
+    if(String(e.message).toLowerCase().indexOf('next hour') >= 0){
+      stopCam(); tab('dash'); refreshDash(true);
+    }
   });
 };
-document.getElementById('btn-confirm-ok').onclick=function(){ tab('dash'); refreshDash(); };
+document.getElementById('btn-confirm-ok').onclick=function(){ tab('dash'); refreshDash(false); };
 
 // ============ HISTORY ============
 function loadHistory(){
@@ -1044,60 +1109,20 @@ function loadHistory(){
   el.innerHTML='<div class="row"><span class="k">Loading…</span></div>';
   api('emp.history',{}).then(function(j){
     var empId = getEmpId();
-    var localList = getLocalUploadsForEmp(empId);
-    var matchedLocalKeys = {};
-    var rows = [];
-
-    (j.history||[]).forEach(function(h){
-      var dKey = normDateKey(h.date);
-      var hr = parseHour24(h.scheduled || h.uploadTime);
-      var loc = (dKey && hr>=0) ? getLocalUpload(empId, dKey, pad2(hr)) : null;
-
-      var uploadTime = hasRealTime(h.uploadTime) ? h.uploadTime : (loc ? loc.uploadTime : '');
-      var scheduled = h.scheduled || (loc ? loc.scheduled : '—');
-      var status = normStatus(h.status);
-
-      // Fix: if uploaded (either server has uploadTime or local record confirms upload), never show Pending
-      if(loc){
-        matchedLocalKeys[dKey+'|'+pad2(hr)] = true;
-        status = resolveUploadedStatus(status !== 'Pending' ? status : loc.status, scheduled, uploadTime);
-      } else if(hasRealTime(uploadTime) && status === 'Pending'){
-        status = resolveUploadedStatus(status, scheduled, uploadTime);
-      }
-
-      rows.push({
-        date: h.date || dKey,
-        scheduled: scheduled,
-        uploadTime: uploadTime,
-        status: status
-      });
-    });
-
-    // Include any local uploads from today not yet returned by server history
-    var todayKey = localDateKey(new Date());
-    localList.forEach(function(loc){
-      var lk = loc.date+'|'+pad2(loc.hour);
-      if(loc.date === todayKey && !matchedLocalKeys[lk]){
-        rows.unshift({
-          date: loc.displayDate || loc.date,
-          scheduled: loc.scheduled,
-          uploadTime: loc.uploadTime,
-          status: resolveUploadedStatus(loc.status, loc.scheduled, loc.uploadTime)
-        });
-      }
-    });
-
-    if(!rows.length){
+    var list = j.history || [];
+    if(!list.length){
       el.innerHTML='<div class="row"><span class="k">No submissions yet.</span></div>';
       return;
     }
-
     el.innerHTML='';
-    rows.forEach(function(h){
-      var subText = hasRealTime(h.uploadTime) ? ('Uploaded '+h.uploadTime) : 'Not uploaded yet';
-      el.innerHTML+='<div class="slotrow"><span class="t">'+h.date+' · '+h.scheduled+
+    list.forEach(function(h){
+      var status = resolveUploadedStatus(h.status, h.scheduled, h.uploadTime);
+      var hr = (h.hour24 !== undefined) ? Number(h.hour24) : parseHour24(h.scheduled || h.uploadTime);
+      if(hr >= 0) markServerDone(empId, normDateKey(h.date), hr, { scheduled: h.scheduled, uploadTime: h.uploadTime, status: status });
+      var subText = hasRealTime(h.uploadTime) ? ('Uploaded '+h.uploadTime) : 'Uploaded';
+      el.innerHTML+='<div class="slotrow"><span class="t">'+h.date+' · '+(h.scheduled||'—')+
         '<br><small style="color:var(--sub)">'+subText+'</small></span>'+
-        '<span class="badge '+badgeClass(h.status)+'">'+h.status+'</span></div>';
+        '<span class="badge '+badgeClass(status)+'">'+status+'</span></div>';
     });
   }).catch(function(e){ el.innerHTML='<div class="row"><span class="k">'+e.message+'</span></div>'; });
 }
@@ -1106,6 +1131,7 @@ function loadHistory(){
 document.getElementById('btn-logout').onclick=function(){
   if(state.countdownTimer){ clearInterval(state.countdownTimer); state.countdownTimer=null; }
   state.session = null;
+  state.serverDoneMap = {};
   state.lastTickHour = null;
   localStorage.removeItem(TOKEN_KEY); stopCam(); loadRoster(); show('view-login');
 };
@@ -1144,7 +1170,7 @@ setInterval(tickClock,1000); tickClock();
 updNet();
 if(localStorage.getItem(TOKEN_KEY)) loadSession(); else { show('view-login'); loadRoster(); }
 setInterval(function(){ if(!document.getElementById('view-app').classList.contains('hidden')
-  && !document.getElementById('tab-dash').classList.contains('hidden')) refreshDash(); },60000);
+  && !document.getElementById('tab-dash').classList.contains('hidden')) refreshDash(true); },30000);
 
 }
 
@@ -1169,7 +1195,7 @@ function api(action,payload){
 function toast(m,err){var t=document.getElementById('toast');t.textContent=m;t.className='on'+(err?' err':'');
   setTimeout(function(){t.className=err?'err':'';},2600);}
 
-/* ---- modal ---- */
+/* ---- modal (replaces native alert/confirm) ---- */
 function modal(title,bodyHtml,buttons){
   document.getElementById('modal-title').textContent=title;
   document.getElementById('modal-body').innerHTML=bodyHtml;
@@ -1231,6 +1257,7 @@ function enterApp(name){
 document.getElementById('btn-admin-logout').onclick=function(){
   localStorage.removeItem(TK);location.reload();
 };
+// Back to Employee app (admin login screen + inside panel).
 function backToEmployee(e){
   if(e)e.preventDefault(); showLoader();
   var u=location.origin+location.pathname;
@@ -1255,11 +1282,13 @@ function loadDash(){
     ];
     document.getElementById('kpis').innerHTML=cards.map(function(c){
       return '<div class="kpi '+(c[2])+'"><div class="n">'+c[1]+'</div><div class="l">'+c[0]+'</div></div>';}).join('');
+    // employee summary
     var tb=document.querySelector('#tbl-empsum tbody');tb.innerHTML='';
     j.employeeSummary.forEach(function(e){
       tb.innerHTML+='<tr><td>'+e.empId+'</td><td>'+esc(e.name)+'</td><td>'+e.expected+'</td><td>'+e.onTime+'</td>'+
         '<td>'+e.late+'</td><td>'+e.missed+'</td><td>'+e.compliance+'%</td></tr>';});
     if(!j.employeeSummary.length)tb.innerHTML='<tr><td colspan="7" class="muted">No active employees.</td></tr>';
+    // recent
     var rb=document.querySelector('#tbl-recent tbody');rb.innerHTML='';
     j.recent.forEach(function(r){rb.innerHTML+='<tr><td>'+r.date+'</td><td>'+r.empId+'</td><td>'+esc(r.name)+'</td>'+
       '<td>'+r.scheduled+'</td><td>'+r.uploadTime+'</td><td>'+badge(r.status)+'</td></tr>';});
