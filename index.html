@@ -574,7 +574,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 
 <div id="view-auth" class="auth">
   <div class="card">
-    <div class="auth-logo"><div class="mono">SP</div><b>SP Mines Admin</b><span id="auth-sub">Admin Panel</span></div>
+    <div class="auth-logo"><div class="mono">Sp</div><b>Spmm - AdminArea</b><span id="auth-sub">Admin Panel</span></div>
 
     <div id="form-login">
       <div class="field"><label>Admin Id</label><input id="ai-id" placeholder="admin"></div>
@@ -785,7 +785,7 @@ var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_
   var mode=(injected==='admin'||injected==='employee')?injected:((params.get('app')==='admin')?'admin':'employee');
   var tpl=document.getElementById(mode==='admin'?'tpl-admin':'tpl-employee');
   document.getElementById('mount').appendChild(tpl.content.cloneNode(true));
-  document.title = mode==='admin' ? 'SP Mines Admin Panel' : 'SP Mines Employee';
+  document.title = mode==='admin' ? 'SP Mines Admin Panel' : 'Spmm - EmployeeHub';
   if(mode==='admin') initAdminApp(); else initEmployeeApp();
 })();
 
