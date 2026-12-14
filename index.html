@@ -413,6 +413,9 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
       <div class="field"><label>Password (min 6 chars)</label><input id="su-pw" type="password"></div>
       <button class="btn" id="btn-admin-setup" style="width:100%">Create Admin ⚡</button>
     </div>
+    <div style="text-align:center;margin-top:18px">
+      <a class="btn-link" id="link-employee" href="#" style="font-size:12px">&larr; Back to Employee App</a>
+    </div>
   </div>
 </div>
 
@@ -434,6 +437,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
     <div class="main-head">
       <div style="display:flex;align-items:center;gap:12px">
         <button class="btn ghost sm hamb" id="hamb">&#9776;</button>
+        <button class="btn ghost sm" id="btn-back-emp" title="Back to Employee App">&larr; Back</button>
         <h1 id="page-title">Dashboard</h1>
       </div>
       <div class="muted" id="whoami">—</div>
@@ -633,7 +637,11 @@ document.getElementById('btn-login').onclick=function(){
     localStorage.setItem(TOKEN_KEY,j.token); loadSession();
   }).catch(function(e){toast(e.message,true);});
 };
-document.getElementById('link-admin').onclick=function(e){e.preventDefault();showLoader();location.href=API+'?app=admin';};
+document.getElementById('link-admin').onclick=function(e){
+  e.preventDefault();showLoader();
+  // same page + ?app=admin (works GAS-served or standalone-hosted)
+  location.href=location.origin+location.pathname+'?app=admin';
+};
 
 // ============ SESSION LOAD ============
 function loadSession(){
@@ -909,6 +917,15 @@ function enterApp(name){
 document.getElementById('btn-admin-logout').onclick=function(){
   showLoader();setTimeout(function(){hideLoader();localStorage.removeItem(TK);location.reload();},250);
 };
+// Back to Employee app (admin login screen + inside panel).
+// Reload THIS page without ?app=admin so it works whether served by GAS or hosted standalone.
+function backToEmployee(e){
+  if(e)e.preventDefault(); showLoader();
+  var u=location.origin+location.pathname; // drop query (?app=admin)
+  location.href=u;
+}
+var _le=document.getElementById('link-employee'); if(_le) _le.onclick=backToEmployee;
+var _be=document.getElementById('btn-back-emp'); if(_be) _be.onclick=backToEmployee;
 
 /* ---- DASHBOARD ---- */
 function loadDash(){
