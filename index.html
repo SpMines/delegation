@@ -558,7 +558,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 // ?app=admin -> Admin Panel ; otherwise -> Employee app.
 // API: GAS fills <?= webAppUrl ?> when served by Apps Script. If this file is
 // hosted elsewhere (e.g. GitHub Pages), the template stays literal -> use fallback.
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbxP8aKOaCbqKWMpH0ga1yuiwUyvXyCcOYO8Q-m3bPTnKNPmvcJR5G8kix6by2nLoofxig/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbyPtM3PHZlpdqoG5Iou-l7--9r7ToKT4rqn5saxwE6qmGpP4f6ie06ay3BYUAjvLtTDdw/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -795,6 +795,8 @@ document.getElementById('btn-submit').onclick=function(){
     set('c-sched',j.scheduled); set('c-upload',j.uploadTime);
     set('c-status',j.status); set('c-gps',j.gpsStatus);
     tab('confirm');
+    // Pull fresh session (server cache was busted on submit) so Today's Progress updates.
+    refreshDash();
   }).catch(function(e){ toast(e.message,true); });
 };
 document.getElementById('btn-confirm-ok').onclick=function(){ tab('dash'); refreshDash(); };
