@@ -326,7 +326,10 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
           <img id="preview" class="hidden" alt="preview">
         </div>
         <div class="gps-line" id="gps-line">Locating…</div>
-        <button class="btn" id="btn-shoot">Take Photo</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn" id="btn-shoot" style="flex:1">Take Photo 📷</button>
+          <button class="btn ghost" id="btn-flip" style="width:56px;flex:none" title="Flip camera">🔄</button>
+        </div>
         <div id="cam-actions" class="hidden" style="display:flex;gap:10px;margin-top:10px">
           <button class="btn ghost" id="btn-retake" style="flex:1">Retake</button>
           <button class="btn" id="btn-submit" style="flex:1">Submit ⚡</button>
@@ -709,14 +712,28 @@ document.querySelectorAll('.tabbar button').forEach(function(b){
 function refreshDash(){ api('emp.session',{}).then(function(j){state.session=j;renderDash(j);}).catch(function(){}); }
 
 // ============ CAMERA ============
+state.facing='environment'; // 'environment' = rear, 'user' = front
 document.getElementById('btn-capture').onclick=function(){ openCamera(); };
 function openCamera(){
-  tab('cam'); resetCam(); startGps();
-  var v=document.getElementById('video');
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
-    .then(function(st){ state.stream=st; v.srcObject=st; })
-    .catch(function(){ toast('Camera unavailable. Allow camera access.',true); });
+  tab('cam'); resetCam(); startGps(); startStream();
 }
+function startStream(){
+  stopCam();
+  var v=document.getElementById('video');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:state.facing}},audio:false})
+    .then(function(st){ state.stream=st; v.srcObject=st; })
+    .catch(function(){
+      // fallback: any camera
+      navigator.mediaDevices.getUserMedia({video:true,audio:false})
+        .then(function(st){ state.stream=st; v.srcObject=st; })
+        .catch(function(){ toast('Camera unavailable. Allow camera access.',true); });
+    });
+}
+// Flip front/rear.
+document.getElementById('btn-flip').onclick=function(){
+  state.facing = (state.facing==='environment') ? 'user' : 'environment';
+  startStream();
+};
 function resetCam(){
   document.getElementById('preview').classList.add('hidden');
   document.getElementById('video').classList.remove('hidden');
@@ -804,10 +821,25 @@ document.getElementById('btn-install-help').onclick=function(){
 //  Real API calls still show the loader. Local actions respond instantly.)
 
 // ============ SERVICE WORKER ============
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register(API+'?file=sw').catch(function(){});
-}
-// Inject manifest link dynamically (GAS served).
+// A service worker must be SAME-ORIGIN as the page. The GAS '?file=sw' worker is
+// a different origin from GitHub Pages, so registering it there fails and can
+// serve a stale shell. Only register when the page IS served by Apps Script.
+(function(){
+  try{
+    var sameOrigin = (API.indexOf(location.origin)===0);
+    if(sameOrigin && 'serviceWorker' in navigator){
+      navigator.serviceWorker.register(API+'?file=sw').catch(function(){});
+    } else if('serviceWorker' in navigator && location.protocol==='https:'){
+      // Not same-origin (e.g. GitHub Pages): remove any old SW + caches that may
+      // be serving a stale index.html. This kills the "old version" glitch.
+      if(navigator.serviceWorker.getRegistrations){
+        navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});
+      }
+      if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});
+    }
+  }catch(e){}
+})();
+// Manifest link (works both when GAS-served and standalone).
 (function(){ var l=document.createElement('link'); l.rel='manifest'; l.href=API+'?file=manifest'; document.head.appendChild(l); })();
 
 // ============ LIVE CLOCK ============
