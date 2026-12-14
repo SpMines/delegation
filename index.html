@@ -336,6 +336,10 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
       <div id="li-id-view" style="padding:14px 16px;border-radius:14px;background:var(--charcoal);border:1px solid var(--line);color:var(--copper2);font-weight:700;letter-spacing:.5px">—</div>
       <input id="li-id" type="hidden">
     </div>
+    <div id="pinshow" class="field" style="display:none">
+      <label>Employee PIN</label>
+      <input id="li-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter your PIN">
+    </div>
     <button class="btn" id="btn-login">Sign In ⚡</button>
   </div>
   <button class="btn-link" id="btn-install-help">How to install this app</button>
@@ -747,7 +751,7 @@ tbody tr:hover{background:rgba(176,106,53,.08)}
 <div id="mount"></div>
 
 <script>
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbxfL7ZY2M98Jbj7usGzHjQ81fBL-S8Kh23VXS-qYjFnKYtgUXnxKXBMSLF6bRk9lU6HZQ/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbyZ0uhKFmoYTYpeCBMyubgcn9hTkcbp-yYMTpbxhUKkhc_F2oNokVm3AeW3A5-HdhV_pg/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 (function(){
   var injected="<?= appMode ?>";
@@ -767,6 +771,7 @@ var SESS_CACHE_KEY = 'spmm_emp_sess_cache_v2';
 var HIST_CACHE_KEY = 'spmm_emp_hist_cache_v2';
 var state = {
   session: null,
+  rosterMap: {},
   historyRows: [],
   filteredHistory: [],
   stream: null,
@@ -987,12 +992,32 @@ function updNet(){
 }
 window.addEventListener('online',updNet); window.addEventListener('offline',updNet);
 
-var ROSTER_KEY='spmm_roster';
+var ROSTER_KEY='spmm_roster_v2';
+function syncPinFieldUI(empId){
+  var pinBox = document.getElementById('pinshow');
+  var pinInp = document.getElementById('li-pin');
+  var emp = state.rosterMap[empId];
+  if(empId && emp && emp.hasPin){
+    pinBox.style.display = 'block';
+  } else {
+    pinBox.style.display = 'none';
+    if(pinInp) pinInp.value = '';
+  }
+}
 function fillRoster(list){
   var sel=document.getElementById('li-name');
+  var prevVal = sel.value;
+  state.rosterMap = {};
   if(!list||!list.length){ sel.innerHTML='<option value="">No employees yet — ask admin</option>'; return; }
   sel.innerHTML='<option value="">— Select your name —</option>';
-  list.forEach(function(e){ sel.innerHTML+='<option value="'+e.empId+'">'+e.name+'</option>'; });
+  list.forEach(function(e){
+    state.rosterMap[e.empId] = e;
+    sel.innerHTML+='<option value="'+e.empId+'">'+e.name+'</option>';
+  });
+  if(prevVal && state.rosterMap[prevVal]){
+    sel.value = prevVal;
+    syncPinFieldUI(prevVal);
+  }
 }
 function loadRoster(){
   var cached=readCache(ROSTER_KEY);
@@ -1009,24 +1034,62 @@ document.getElementById('li-name').addEventListener('change',function(){
   document.getElementById('li-id').value=id;
   document.getElementById('li-id-view').textContent=id||'—';
   document.getElementById('idshow').style.display=id?'block':'none';
+  var pinInp = document.getElementById('li-pin');
+  if(pinInp) pinInp.value = '';
+  syncPinFieldUI(id);
+  if(id && state.rosterMap[id] && state.rosterMap[id].hasPin && pinInp){
+    setTimeout(function(){ pinInp.focus(); }, 60);
+  }
+});
+document.getElementById('li-pin').addEventListener('keydown',function(e){
+  if(e.key==='Enter') document.getElementById('btn-login').click();
 });
 document.getElementById('btn-login').onclick=function(){
   var id=document.getElementById('li-name').value;
   if(!id){toast('Select your name',true);return;}
+  var emp = state.rosterMap[id];
+  var pinInp = document.getElementById('li-pin');
+  var pin = pinInp ? pinInp.value.trim() : '';
+  if(emp && emp.hasPin && !pin){
+    document.getElementById('pinshow').style.display = 'block';
+    toast('Enter your PIN to continue', true);
+    if(pinInp) pinInp.focus();
+    return;
+  }
   var btn=this; btn.disabled=true;
-  api('emp.login',{empId:id}).then(function(j){
+  api('emp.login',{empId:id, pin:pin}).then(function(j){
     btn.disabled=false;
+    if(pinInp) pinInp.value = '';
     localStorage.setItem(TOKEN_KEY,j.token);
     writeCache(SESS_CACHE_KEY, j);
     state.serverDoneMap = {};
     state.session=j; show('view-app'); tab('dash'); renderDash(j); updNet();
     if(!isCurrentHourDone(j)) syncHistoryLock();
-  }).catch(function(e){ btn.disabled=false; toast(e.message,true); });
+  }).catch(function(e){
+    btn.disabled=false;
+    if(String(e.message||'').toLowerCase().indexOf('pin') >= 0){
+      if(state.rosterMap[id]) state.rosterMap[id].hasPin = true;
+      document.getElementById('pinshow').style.display = 'block';
+      if(pinInp){ pinInp.value = ''; pinInp.focus(); }
+    }
+    toast(e.message,true);
+  });
 };
 document.getElementById('link-admin').onclick=function(e){
   e.preventDefault();showFastBar();
   location.href=location.origin+location.pathname+'?app=admin';
 };
+
+function forceReloginWithMessage(msg){
+  if(state.countdownTimer){ clearInterval(state.countdownTimer); state.countdownTimer=null; }
+  state.session = null;
+  state.serverDoneMap = {};
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(SESS_CACHE_KEY);
+  show('view-login');
+  loadRoster();
+  if(msg) toast(msg, true);
+}
 
 function loadSession(){
   var cached = readCache(SESS_CACHE_KEY);
@@ -1042,10 +1105,9 @@ function loadSession(){
     if(!hasCache){ show('view-app'); tab('dash'); updNet(); }
     renderDash(j);
     if(!isCurrentHourDone(j)) syncHistoryLock();
-  }).catch(function(){
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(SESS_CACHE_KEY);
-    show('view-login'); loadRoster();
+  }).catch(function(e){
+    var m = String((e && e.message) || '');
+    forceReloginWithMessage(m.toLowerCase().indexOf('pin') >= 0 ? m : '');
   });
 }
 
@@ -1102,7 +1164,6 @@ function renderDash(j){
   var empId = String(p.empId||'').trim().toUpperCase();
   var todayKey = normDateKey(j.serverDate || j.date) || getIST().date;
 
-  // Dynamic User Name Greeting: "Hello <User Name>"
   var greetTitle = document.getElementById('user-greeting-title');
   if(greetTitle) greetTitle.textContent = 'Hello ' + (p.name || 'User');
   var greetSub = document.getElementById('user-greeting-sub');
@@ -1174,7 +1235,12 @@ function refreshDash(){
     writeCache(SESS_CACHE_KEY, j);
     renderDash(j);
     if(!isCurrentHourDone(j)) syncHistoryLock();
-  }).catch(function(){});
+  }).catch(function(e){
+    var m = String((e && e.message) || '');
+    if(m.toLowerCase().indexOf('pin') >= 0 || m.toLowerCase().indexOf('expired') >= 0){
+      forceReloginWithMessage(m);
+    }
+  });
 }
 
 document.addEventListener('visibilitychange', function(){
@@ -1207,7 +1273,13 @@ function openCamera(){
       tab('dash');
       toast('Photo upload done for this hour. Please wait for the next hour.', true);
     }
-  }).catch(function(){});
+  }).catch(function(e){
+    var m = String((e && e.message) || '');
+    if(m.toLowerCase().indexOf('pin') >= 0 || m.toLowerCase().indexOf('expired') >= 0){
+      stopCam();
+      forceReloginWithMessage(m);
+    }
+  });
 }
 function startStream(){
   stopCam();
@@ -1318,7 +1390,6 @@ document.getElementById('btn-submit').onclick=function(){
     }));
     writeCache(HIST_CACHE_KEY + '_' + empId, cachedHist);
 
-    // Stay on main dashboard & trigger animated in-screen popup
     tab('dash');
     if(state.session) renderDash(state.session);
     showUploadPopup({
@@ -1334,8 +1405,14 @@ document.getElementById('btn-submit').onclick=function(){
     state.submitting = false;
     submitBtn.disabled = false;
     submitBtn.textContent = 'Submit ⚡';
-    toast(e.message,true);
-    if(String(e.message).toLowerCase().indexOf('next hour') >= 0){
+    var m = String(e.message||'');
+    if(m.toLowerCase().indexOf('pin') >= 0){
+      stopCam();
+      forceReloginWithMessage(m);
+      return;
+    }
+    toast(m,true);
+    if(m.toLowerCase().indexOf('next hour') >= 0){
       stopCam(); tab('dash'); refreshDash();
     }
   });
@@ -1711,7 +1788,7 @@ function empForm_(e,isEdit){
     '<div class="field"><label>Mobile Number</label><input id="f-mob" value="'+(e.mobile||'')+'"></div>'+
     '<div class="field"><label>Designation</label><input id="f-desg" value="'+(e.designation||'')+'"></div>'+
     '</div>'+
-    (isEdit?'':'<div class="field"><label>Password / Pin</label><input id="f-pin"></div>')+
+    (isEdit?'':'<div class="field"><label>Password / Pin (optional — leave blank for no PIN)</label><input id="f-pin" placeholder="e.g. 1234"></div>')+
     '<div class="grid2">'+
     '<div class="field"><label>Joining Date</label><input type="date" id="f-join" value="'+(e.joining||'')+'"></div>'+
     '<div class="field"><label>Status</label><select id="f-status"><option '+(e.status!=='Inactive'?'selected':'')+'>Active</option><option '+(e.status==='Inactive'?'selected':'')+'>Inactive</option></select></div>'+
@@ -1722,7 +1799,7 @@ function collectEmp_(){
     pin:mval('f-pin'),joining:mval('f-join'),status:mval('f-status')};
 }
 window.resetPin=function(id){
-  modal('Reset PIN — '+id,'<div class="field"><label>New Password / Pin</label><input id="f-newpin"></div>',[
+  modal('Reset PIN — '+id,'<div class="field"><label>New Password / Pin</label><input id="f-newpin" placeholder="Enter new PIN"></div>',[
     {label:'Cancel',close:true},
     {label:'Reset',onClick:function(){
       api('admin.emp.resetpin',{empId:id,pin:mval('f-newpin')}).then(function(j){toast(j.message);closeModal();})
