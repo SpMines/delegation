@@ -1738,7 +1738,7 @@
             <input id="li-pin" type="password" inputmode="numeric" placeholder="••••" />
           </div>
           <div class="note hidden" id="li-nopin-note" style="margin-bottom: 14px">
-            <b>No PIN set.</b> Sign in now — you will be asked to create your security PIN right after.
+            <b>No PIN set.</b> Just tap Sign In — PIN is optional. You can set one after login (or skip it).
           </div>
           <button class="btn" id="btn-login">Sign In</button>
         </div>
@@ -2692,7 +2692,7 @@
           var title = hasPin ? "Change Your PIN" : "Set Your Security PIN";
           var intro =
             force && !hasPin
-              ? '<div class="note" style="margin-bottom:14px"><b>Welcome!</b> You have no PIN yet. Create a 4–8 digit PIN now to secure your account.</div>'
+              ? '<div class="note" style="margin-bottom:14px"><b>Welcome!</b> Setting a PIN is <b>optional</b>. Create a 4–8 digit PIN to secure your account, or skip and set it later from Profile.</div>'
               : "";
           var curField = hasPin
             ? '<div class="field"><label>Current PIN</label><input id="pm-cur" type="password" inputmode="numeric" placeholder="Current PIN"></div>'
@@ -2703,7 +2703,7 @@
             '<div class="field"><label>New PIN (4–8 digits)</label><input id="pm-new" type="password" inputmode="numeric" placeholder="New PIN"></div>' +
             '<div class="field"><label>Confirm New PIN</label><input id="pm-conf" type="password" inputmode="numeric" placeholder="Re-enter New PIN"></div>';
           var btns = [];
-          if (!force) btns.push({ label: "Cancel", close: true });
+          btns.push({ label: force ? "Skip for Now" : "Cancel", close: true });
           btns.push({
             label: hasPin ? "Update PIN" : "Set PIN",
             cls: "ok",
