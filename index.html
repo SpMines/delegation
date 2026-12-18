@@ -731,7 +731,7 @@ table.std tbody tr:hover{background:rgba(176,106,53,.09)}
 
   </div>
 
-  <!-- Employee Floating 3D Bottom Menu Bar (Exact Same Style as AdminHuB) -->
+  <!-- Employee Floating 3D Bottom Menu Bar -->
   <nav class="floating-tabbar emp-bar" id="emp-nav">
     <button data-tab="dash" class="active"><span class="ic3d" id="nav3d-dash"></span>Dashboard</button>
     <button data-tab="hist"><span class="ic3d" id="nav3d-hist"></span>History</button>
@@ -898,7 +898,7 @@ table.std tbody tr:hover{background:rgba(176,106,53,.09)}
         <div class="rep-summary" id="rep-summary"></div>
       </div>
 
-      <!-- DEDICATED EMPLOYEE-WISE DATE x TIME MATRIX (AUTO-SHOWN WHEN AN EMPLOYEE IS SELECTED) -->
+      <!-- DEDICATED EMPLOYEE-WISE DATE x TIME MATRIX -->
       <div class="card hidden" id="emp-wise-card">
         <div class="emp-focus-bar">
           <div class="emp-focus-id">
@@ -1025,7 +1025,7 @@ table.std tbody tr:hover{background:rgba(176,106,53,.09)}
 })();
 
 // ======== UPDATED APPS SCRIPT WEB APP URL ========
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbywIlPubv9Df4s5AuzkuKj8gs0llvrUsmSMWfKrnRMXq9vZUAT35cDZx6sbXB4eSXSM3g/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbwscV_3R0a5ZzVmrUwptDgXXMhY3zlm7HhZ49IeIDSlsyO6bdk-i9CqRuke-q2j32CJLg/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 
 // Non-Blocking Top Lazy-Load Line Controller
@@ -1223,8 +1223,8 @@ function initEmployeeApp(){
 
 var API = "<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 var TOKEN_KEY   = 'spmm_emp_token';
-var SESSION_KEY = 'spmm_emp_session_v5';
-var ROSTER_KEY  = 'spmm_roster_v5';
+var SESSION_KEY = 'spmm_emp_session_v6';
+var ROSTER_KEY  = 'spmm_roster_v6';
 var state = {
   session: null,
   stream: null,
@@ -1236,7 +1236,7 @@ var state = {
   localUploads: {}
 };
 
-// Inject 3D Menu & Stat Icons (same 24px size as AdminHuB)
+// Inject 3D Menu & Stat Icons
 document.getElementById('nav3d-dash').innerHTML = icon3d('dash', 24);
 document.getElementById('nav3d-hist').innerHTML = icon3d('hist', 24);
 document.getElementById('nav3d-prof').innerHTML = icon3d('prof', 24);
@@ -1834,8 +1834,8 @@ function initAdminApp(){
 
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 var TK='spmm_admin_token';
-var DASH_CACHE_KEY='spmm_admin_dash_v5';
-var EMPS_CACHE_KEY='spmm_admin_emps_v5';
+var DASH_CACHE_KEY='spmm_admin_dash_v6';
+var EMPS_CACHE_KEY='spmm_admin_emps_v6';
 var S={ dashboard:null, reportRows:[], emps:[], empMatrixData:null, pendingReportEmp:'' };
 
 document.getElementById('adm3d-dash').innerHTML    = icon3d('dash', 24);
