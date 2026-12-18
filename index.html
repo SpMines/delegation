@@ -20,7 +20,6 @@
   --r:18px; --r-sm:13px;
   --ink:var(--txt); --sub:var(--muted); --bg:var(--black); --accent:var(--copper); --accent-ink:#fff;
   --soft:var(--slate); --green:var(--ok); --red:var(--pend); --grey:var(--muted);
-  --sidebar:256px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -35,12 +34,12 @@ body{
 }
 .hidden{display:none!important}
 button{font-family:inherit;cursor:pointer}
-input,select{font-family:inherit;font-size:16px}
+input,select{font-family:inherit;font-size:15px}
 a{color:var(--copper2)}
 
 /* ============ KEYFRAME ANIMATIONS ============ */
 @keyframes cardIn{
-  0%{opacity:0;transform:translateY(16px) scale(.97)}
+  0%{opacity:0;transform:translateY(14px) scale(.98)}
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
 @keyframes tabFade{
@@ -68,7 +67,7 @@ a{color:var(--copper2)}
   100%{background-position:-200% 0}
 }
 
-.anim-tab{animation:tabFade .32s cubic-bezier(.16,1,.3,1) both}
+.anim-tab{animation:tabFade .3s cubic-bezier(.16,1,.3,1) both}
 .stagger-1{animation-delay:.03s}
 .stagger-2{animation-delay:.07s}
 .stagger-3{animation-delay:.11s}
@@ -103,26 +102,26 @@ a{color:var(--copper2)}
   filter:drop-shadow(0 4px 7px rgba(0,0,0,.55));
 }
 button:hover .ic3d, button.active .ic3d{
-  transform:translateY(-2px) scale(1.1);
-  filter:drop-shadow(0 6px 12px rgba(216,146,84,.45));
+  transform:translateY(-3px) scale(1.12);
+  filter:drop-shadow(0 6px 12px rgba(216,146,84,.5));
 }
 
-/* ============ HEADER BAR (EMPLOYEE TOPBAR) ============ */
+/* ============ TOPBARS (EMPLOYEE & ADMIN) ============ */
 .topbar{
-  position:sticky;top:0;z-index:20;background:rgba(10,10,12,.92);backdrop-filter:blur(12px);
-  color:var(--txt);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:30;background:rgba(10,10,12,.92);backdrop-filter:blur(14px);
+  color:var(--txt);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
   border-bottom:2px solid var(--copper);box-shadow:0 8px 24px rgba(0,0,0,.45);
 }
-.topbar .brandwrap{display:flex;align-items:center;gap:11px}
+.topbar .brandwrap{display:flex;align-items:center;gap:11px;min-width:0}
 .logo-tile{
-  width:42px;height:42px;border-radius:12px;
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
   background:linear-gradient(145deg,var(--copper2),var(--copper));
   display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;
   box-shadow:0 6px 18px rgba(176,106,53,.45), inset 0 1px 1px rgba(255,255,255,.35);
 }
-.brand{display:flex;flex-direction:column;line-height:1.15}
-.brand b{font-weight:700;font-size:16px}
-.brand span{font-size:10px;color:var(--beige);text-transform:uppercase;letter-spacing:1.8px}
+.brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand b{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:10px;color:var(--beige);text-transform:uppercase;letter-spacing:1.8px;white-space:nowrap}
 .topbar .net{font-size:11px;display:flex;align-items:center;gap:6px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulseBeacon 2s infinite}
 .dot.off{background:var(--pend);animation:none}
@@ -137,11 +136,11 @@ button:hover .ic3d, button.active .ic3d{
   border:1px solid var(--line);border-radius:var(--r);
   padding:18px;margin-bottom:16px;text-align:left;
   box-shadow:0 12px 32px rgba(0,0,0,.35);
-  animation:cardIn .42s cubic-bezier(.16,1,.3,1) both;
+  animation:cardIn .4s cubic-bezier(.16,1,.3,1) both;
 }
 .card h2{
   font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
-  color:var(--beige);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;
+  color:var(--beige);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
 }
 .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .row:last-child{border-bottom:none}
@@ -150,11 +149,11 @@ button:hover .ic3d, button.active .ic3d{
 /* ============ BUTTONS ============ */
 .btn{
   position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
   background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;border:none;border-radius:var(--r-sm);
-  padding:15px;font-size:16px;font-weight:700;letter-spacing:.3px;
+  padding:14px 16px;font-size:15px;font-weight:700;letter-spacing:.3px;
   box-shadow:0 8px 24px rgba(176,106,53,.38), inset 0 1px 1px rgba(255,255,255,.3);
-  transition:transform .12s cubic-bezier(.34,1.56,.64,1), filter .15s;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), filter .15s;white-space:nowrap;
 }
 .btn::after{
   content:'';position:absolute;top:0;left:0;width:40%;height:100%;
@@ -166,9 +165,11 @@ button:hover .ic3d, button.active .ic3d{
 .btn:active{transform:translateY(1px) scale(.99)}
 .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .btn.ghost{background:var(--slate2);color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-weight:600}
+.btn.ok{background:linear-gradient(135deg,#218838,#2fa84f);box-shadow:0 6px 20px rgba(47,168,79,.32)}
 .btn.danger{background:linear-gradient(135deg,#b52f26,#7f1d1d);box-shadow:0 8px 24px rgba(127,29,29,.35)}
 .btn.big{padding:19px;font-size:17px;animation:pulseCopper 2.8s infinite}
-.btn.sm{padding:9px 14px;font-size:13px;width:auto;border-radius:11px}
+.btn.sm{padding:9px 13px;font-size:13px;width:auto;border-radius:11px}
+.btn.xs{padding:6px 10px;font-size:12px;width:auto;border-radius:9px}
 .btn-link{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:13px;padding:6px}
 
 /* ============ INPUTS ============ */
@@ -224,32 +225,28 @@ button:hover .ic3d, button.active .ic3d{
 .stat.st-ok{border-color:rgba(47,168,79,.28);background:linear-gradient(155deg, rgba(47,168,79,.12), rgba(22,23,29,.96))}
 .stat.st-ok::before{background:var(--ok)}
 .stat.st-ok .n{color:#4ade80}
-
 .stat.st-late{border-color:rgba(239,138,28,.28);background:linear-gradient(155deg, rgba(239,138,28,.12), rgba(22,23,29,.96))}
 .stat.st-late::before{background:var(--late)}
 .stat.st-late .n{color:#fbbf24}
-
 .stat.st-miss{border-color:rgba(226,59,46,.28);background:linear-gradient(155deg, rgba(226,59,46,.12), rgba(22,23,29,.96))}
 .stat.st-miss::before{background:var(--pend)}
 .stat.st-miss .n{color:#f87171}
-
 .stat.st-pend{border-color:rgba(216,146,84,.28);background:linear-gradient(155deg, rgba(216,146,84,.12), rgba(22,23,29,.96))}
 .stat.st-pend::before{background:var(--copper2)}
 .stat.st-pend .n{color:var(--beige)}
-
 .stat .meta{display:flex;flex-direction:column}
 .stat .n{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat .l{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
 
-/* ============ UPGRADED SLOT & HISTORY CARDS (LATE / ON TIME) ============ */
+/* ============ STATUS BADGES & EMPLOYEE SLOT LIST ============ */
 .badge{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
   font-size:12px;font-weight:700;letter-spacing:.2px;white-space:nowrap;
 }
-.badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .b-ontime,.b-active{background:rgba(47,168,79,.16);color:#4ade80;border:1px solid rgba(47,168,79,.32)}
 .b-late{background:rgba(239,138,28,.16);color:#fbbf24;border:1px solid rgba(239,138,28,.32)}
-.b-missed{background:rgba(226,59,46,.16);color:#f87171;border:1px solid rgba(226,59,46,.32)}
+.b-missed{background:rgba(226,59,46,.18);color:#ff6b63;border:1px solid rgba(226,59,46,.42)}
 .b-pending{background:rgba(216,146,84,.14);color:var(--beige);border:1px solid rgba(216,146,84,.28)}
 .b-inactive{background:rgba(127,29,29,.22);color:#e08b86;border:1px solid rgba(226,59,46,.25)}
 
@@ -265,7 +262,6 @@ button:hover .ic3d, button.active .ic3d{
 .slotrow.sr-late{border-left-color:#ef8a1c;background:linear-gradient(90deg,rgba(239,138,28,.09),rgba(31,32,39,.78) 45%)}
 .slotrow.sr-missed{border-left-color:#e23b2e;background:linear-gradient(90deg,rgba(226,59,46,.08),rgba(31,32,39,.78) 45%)}
 .slotrow.sr-pending{border-left-color:var(--copper2)}
-
 .slot-left{display:flex;align-items:center;gap:11px;min-width:0}
 .slot-ico{
   width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
@@ -275,7 +271,6 @@ button:hover .ic3d, button.active .ic3d{
 .sr-late .slot-ico{background:rgba(239,138,28,.18);color:#fbbf24}
 .sr-missed .slot-ico{background:rgba(226,59,46,.18);color:#f87171}
 .sr-pending .slot-ico{background:rgba(216,146,84,.16);color:var(--copper2)}
-
 .slot-info{display:flex;flex-direction:column;min-width:0}
 .slot-info .t{font-weight:700;font-size:15px;color:var(--txt);line-height:1.25}
 .slot-info .subt{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -285,7 +280,7 @@ button:hover .ic3d, button.active .ic3d{
   padding:2px 8px;border-radius:6px;background:rgba(176,106,53,.14);
 }
 
-/* ============ COUNTDOWN ============ */
+/* ============ COUNTDOWN & CAMERA ============ */
 .count{text-align:center;padding:10px 0 14px}
 .count .big{
   font-size:40px;font-weight:800;letter-spacing:1px;
@@ -293,13 +288,9 @@ button:hover .ic3d, button.active .ic3d{
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .count .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
-
-/* ============ CAMERA ============ */
 .cam-wrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;margin-bottom:14px;border:1px solid var(--line)}
 .cam-wrap video,.cam-wrap img{width:100%;height:100%;object-fit:cover;display:block}
 .gps-line{font-size:12px;color:var(--beige);text-align:center;margin-bottom:10px;font-weight:500}
-
-/* ============ CONFIRMATION ============ */
 .confirm{text-align:center;padding:26px 16px}
 .confirm .tick{
   width:74px;height:74px;border-radius:50%;background:rgba(47,168,79,.16);color:#4ade80;
@@ -309,24 +300,34 @@ button:hover .ic3d, button.active .ic3d{
 }
 .confirm h3{font-size:18px;margin-bottom:16px;color:var(--txt);letter-spacing:.4px}
 
-/* ============ 3D TAB BAR ============ */
-.tabbar{
-  position:fixed;bottom:0;left:0;right:0;
-  background:rgba(11,11,13,.94);backdrop-filter:blur(14px);
-  border-top:1px solid rgba(255,255,255,.1);
-  display:flex;max-width:480px;margin:0 auto;z-index:20;
-  box-shadow:0 -8px 28px rgba(0,0,0,.55);
+/* ============ BOTTOM 3D TAB BARS (EMPLOYEE + ADMIN) ============ */
+.tabbar, .adm-tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  background:rgba(11,11,14,.95);backdrop-filter:blur(16px);
+  border-top:1px solid rgba(255,255,255,.12);
+  display:flex;margin:0 auto;
+  box-shadow:0 -10px 32px rgba(0,0,0,.6);
 }
-.tabbar button{
-  flex:1;background:none;border:none;padding:9px 0 10px;font-size:11px;color:var(--muted);
+.tabbar{max-width:480px}
+.adm-tabbar{
+  max-width:720px;bottom:12px;border-radius:20px;
+  border:1px solid rgba(216,146,84,.28);padding:3px 6px;
+}
+.tabbar button, .adm-tabbar button{
+  flex:1;background:none;border:none;padding:9px 4px 10px;font-size:11px;color:var(--muted);
   display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;
-  transition:color .2s;
+  transition:color .2s, background .2s;border-radius:14px;font-weight:500;
 }
-.tabbar button.active{color:var(--copper2);font-weight:700}
-.tabbar button.active::before{
-  content:'';position:absolute;top:0;width:36px;height:3px;border-radius:0 0 4px 4px;
+.tabbar button.active, .adm-tabbar button.active{
+  color:var(--copper2);font-weight:700;
+}
+.adm-tabbar button.active{
+  background:linear-gradient(180deg, rgba(176,106,53,.2), rgba(176,106,53,.05));
+}
+.tabbar button.active::before, .adm-tabbar button.active::before{
+  content:'';position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;
   background:linear-gradient(90deg,var(--copper),var(--copper2));
-  box-shadow:0 2px 10px rgba(216,146,84,.7);
+  box-shadow:0 2px 10px rgba(216,146,84,.75);
 }
 .has-tabs{padding-bottom:84px}
 
@@ -340,11 +341,10 @@ button:hover .ic3d, button.active .ic3d{
 #toast.on{opacity:1;animation:slideIn .28s ease both}
 #toast.err{border-left-color:var(--pend)}
 #toast.ok{border-left-color:var(--ok)}
-
 .note{background:var(--slate);border:1px dashed var(--line);border-radius:13px;padding:14px;font-size:13px;color:var(--muted)}
 .note b{color:var(--beige)}
 
-/* ============ ADMIN LAYOUT ============ */
+/* ============ ADMIN USER-FRIENDLY LAYOUT (NO SIDEBAR, FULL WIDTH) ============ */
 #modal{
   position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);
   display:flex;align-items:center;justify-content:center;
@@ -371,82 +371,140 @@ button:hover .ic3d, button.active .ic3d{
 }
 .auth-logo b{font-size:20px} .auth-logo span{display:block;font-size:11px;color:var(--beige);text-transform:uppercase;letter-spacing:2px}
 
-#app{display:flex;min-height:100vh}
-.sidebar{
-  width:var(--sidebar);background:rgba(10,10,12,.97);color:var(--txt);
-  position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:30;
-  border-right:1px solid var(--line);box-shadow:8px 0 32px rgba(0,0,0,.45);
+#app{min-height:100vh;display:flex;flex-direction:column}
+.adm-main{
+  width:100%;max-width:1360px;margin:0 auto;
+  padding:20px 20px 104px;
 }
-.sidebar .logo{padding:20px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)}
-.sidebar .logo .mono{
-  width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--copper2),var(--copper));color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:800;
-  box-shadow:0 6px 18px rgba(176,106,53,.4), inset 0 1px 1px rgba(255,255,255,.3);
+.adm-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.who-pill{
+  padding:6px 12px;border-radius:999px;background:var(--slate);border:1px solid var(--line);
+  font-size:12px;color:var(--beige);font-weight:600;
 }
-.sidebar .logo b{font-size:16px}.sidebar .logo span{font-size:10px;color:var(--beige);text-transform:uppercase;letter-spacing:2px;display:block}
-.nav{flex:1;padding:14px 10px}
-.nav button{
-  width:100%;text-align:left;background:none;border:none;color:var(--muted);padding:11px 14px;
-  border-radius:12px;font-size:14px;font-weight:600;margin-bottom:5px;
-  display:flex;align-items:center;gap:12px;transition:all .18s ease;
-}
-.nav button.active{
-  background:linear-gradient(135deg,var(--copper),var(--copper2));color:#fff;font-weight:700;
-  box-shadow:0 8px 20px rgba(176,106,53,.38), inset 0 1px 0 rgba(255,255,255,.25);
-}
-.nav button:hover:not(.active){background:var(--slate2);color:var(--txt);transform:translateX(2px)}
-.sidebar .foot{padding:14px}
-.main{margin-left:var(--sidebar);flex:1;padding:24px 28px;max-width:100%}
-.main-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.main-head h1{font-size:22px;font-weight:700}
-.hamb{display:none}
 
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
 .kpi{
   background:linear-gradient(160deg,rgba(29,30,38,.95),rgba(20,21,26,.98));
-  border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
-  box-shadow:0 10px 26px rgba(0,0,0,.3);animation:cardIn .42s cubic-bezier(.16,1,.3,1) both;
+  border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;
+  box-shadow:0 10px 26px rgba(0,0,0,.3);animation:cardIn .4s cubic-bezier(.16,1,.3,1) both;
 }
-.kpi .n{font-size:28px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.kpi .n{font-size:27px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
 .kpi .l{font-size:11px;color:var(--beige);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;font-weight:600}
-.kpi.good{border-color:rgba(47,168,79,.3)} .kpi.good .n{color:#4ade80}
-.kpi.warn{border-color:rgba(239,138,28,.3)} .kpi.warn .n{color:#fbbf24}
-.kpi.bad{border-color:rgba(226,59,46,.3)} .kpi.bad .n{color:#f87171}
+.kpi.good{border-color:rgba(47,168,79,.32)} .kpi.good .n{color:#4ade80}
+.kpi.warn{border-color:rgba(239,138,28,.32)} .kpi.warn .n{color:#fbbf24}
+.kpi.bad{border-color:rgba(226,59,46,.35)} .kpi.bad .n{color:#ff6b63}
+
+/* ============ TIME-WISE DRIVE PHOTO MATRIX (GREEN/AMBER LINKS + RED MARK) ============ */
+.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.leg-item{display:inline-flex;align-items:center;gap:5px}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+.leg-ok{background:#4ade80}
+.leg-late{background:#fbbf24}
+.leg-miss{background:#ef4444}
+.leg-pend{background:var(--copper2)}
+
+.matrix-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#121318;max-height:62vh}
+.matrix-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.matrix-tbl thead th{
+  position:sticky;top:0;z-index:5;background:#0a0a0d;color:var(--beige);
+  padding:11px 10px;text-align:center;font-size:12px;font-weight:700;
+  border-bottom:2px solid var(--copper);border-right:1px solid rgba(255,255,255,.06);
+  white-space:nowrap;
+}
+.matrix-tbl thead th.sticky-col{
+  left:0;z-index:7;text-align:left;padding-left:14px;min-width:175px;
+  box-shadow:4px 0 12px rgba(0,0,0,.45);
+}
+.matrix-tbl tbody td{
+  padding:8px 7px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06);
+  border-right:1px solid rgba(255,255,255,.04);vertical-align:middle;white-space:nowrap;
+}
+.matrix-tbl tbody td.sticky-col{
+  position:sticky;left:0;z-index:3;background:#16171d;text-align:left;padding:10px 14px;
+  box-shadow:4px 0 12px rgba(0,0,0,.42);
+}
+.emp-cell-name{font-weight:700;color:var(--txt);font-size:14px;display:block;line-height:1.2}
+.emp-cell-meta{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+
+/* Clickable Drive Link Chips */
+.drv-chip{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:74px;padding:6px 8px;border-radius:10px;text-decoration:none;
+  font-weight:700;font-size:11px;line-height:1.2;transition:transform .15s, filter .15s;
+}
+.drv-chip:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.drv-chip .dt{font-size:10px;opacity:.92;margin-top:2px;font-weight:600}
+.drv-ok{
+  background:rgba(47,168,79,.18);color:#4ade80;border:1px solid rgba(47,168,79,.42);
+}
+.drv-late{
+  background:rgba(239,138,28,.18);color:#fbbf24;border:1px solid rgba(239,138,28,.45);
+}
+
+/* RED MARK for Missed / Not Uploaded */
+.cell-missed{
+  background:rgba(226,59,46,.14)!important;
+}
+.red-mark{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:74px;padding:6px 8px;border-radius:10px;
+  background:rgba(226,59,46,.22);color:#ff6b63;
+  border:1px solid rgba(226,59,46,.55);font-size:11px;font-weight:800;line-height:1.2;
+  box-shadow:inset 0 0 10px rgba(226,59,46,.18);
+}
+.red-mark span{font-size:9.5px;font-weight:600;color:#fca5a5;margin-top:1px}
+.pend-mark{
+  display:inline-block;padding:5px 10px;border-radius:9px;
+  background:rgba(216,146,84,.12);color:var(--beige);border:1px dashed rgba(216,146,84,.4);
+  font-size:11px;font-weight:600;
+}
+.up-mark{color:rgba(255,255,255,.22);font-size:12px}
 
 .rep-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
-.rep-box{
-  background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
-}
+.rep-box{background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .rep-box b{display:block;font-size:20px;font-weight:800}
 .rep-box span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-thead th{
+table.std{width:100%;border-collapse:collapse;font-size:14px}
+table.std thead th{
   background:#0a0a0c;color:var(--beige);text-align:left;padding:12px 14px;
   font-weight:700;font-size:12px;letter-spacing:.4px;white-space:nowrap;border-bottom:2px solid var(--copper);
 }
-tbody td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--txt)}
-tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
-tbody tr:hover{background:rgba(176,106,53,.09)}
+table.std tbody td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--txt)}
+table.std tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+table.std tbody tr:hover{background:rgba(176,106,53,.09)}
 .actions-cell{display:flex;gap:6px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.toolbar input,.toolbar select{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--slate);color:var(--txt)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar input,.toolbar select{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--slate);color:var(--txt)}
 .toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--copper2)}
-.toolbar .grow{flex:1;min-width:160px}
+.toolbar .grow{flex:1;min-width:170px}
 .muted{color:var(--muted);font-size:13px}
 .linka{color:var(--copper2);text-decoration:underline;font-size:13px;font-weight:600}
 
 @media(min-width:900px){ .wrap{max-width:760px} }
 @media(min-width:1280px){ .wrap{max-width:1000px} }
-@media(max-width:860px){
-  .sidebar{transform:translateX(-100%);transition:transform .22s ease}
-  .sidebar.open{transform:translateX(0)}
-  .main{margin-left:0;padding:16px}
-  .hamb{display:inline-flex}
+@media(max-width:760px){
+  .adm-main{padding:14px 12px 98px}
+  .adm-tabbar{bottom:0;border-radius:16px 16px 0 0;border-left:none;border-right:none;border-bottom:none}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .rep-summary{grid-template-columns:repeat(2,1fr)}
   .grid2{grid-template-columns:1fr}
+  .who-pill{display:none}
+}
+
+/* ============ PRINT / PDF EXPORT CLEAN STYLING ============ */
+@media print{
+  body{background:#fff!important;color:#111!important}
+  .topbar,.adm-tabbar,.toolbar,#loader,#toast,#modal{display:none!important}
+  .adm-main{padding:0!important;max-width:100%!important}
+  .card,.tablewrap,.matrix-wrap{background:#fff!important;border:1px solid #ccc!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
+  .card h2,.kpi .l,.muted{color:#333!important}
+  .kpi,.kpi .n,table.std tbody td,.matrix-tbl tbody td,.emp-cell-name{color:#111!important;background:#fff!important}
+  .matrix-tbl thead th,table.std thead th{background:#eee!important;color:#111!important;border-bottom:2px solid #333!important}
+  .red-mark{background:#fee2e2!important;color:#b91c1c!important;border:1px solid #dc2626!important}
+  .drv-ok{background:#dcfce7!important;color:#166534!important;border:1px solid #16a34a!important}
+  .drv-late{background:#fef3c7!important;color:#92400e!important;border:1px solid #d97706!important}
 }
 
 </style>
@@ -515,7 +573,6 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
         <div class="row"><span class="k">Working Hours</span><span class="v" id="d-hours">—</span></div>
       </div>
 
-      <!-- REFRAMED TELEMETRY STAT CARD -->
       <div class="card stagger-2">
         <h2>
           <span>Today's Performance</span>
@@ -629,7 +686,7 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
 
   </div>
 
-  <!-- 3D Icon Bottom Tab Bar -->
+  <!-- Employee 3D Icon Bottom Tab Bar -->
   <div class="tabbar">
     <button data-tab="dash" class="active"><span class="ic3d" id="nav3d-dash"></span>Dashboard</button>
     <button data-tab="hist"><span class="ic3d" id="nav3d-hist"></span>History</button>
@@ -647,7 +704,7 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
   <div class="modal-foot" id="modal-foot"></div>
 </div></div>
 
-<!-- ============ AUTH ============ -->
+<!-- ============ ADMIN AUTH ============ -->
 <div id="view-auth" class="auth">
   <div class="card">
     <div class="auth-logo"><div class="mono">SP</div><b>SP Mines Admin</b><span id="auth-sub">Admin Panel</span></div>
@@ -671,70 +728,103 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
   </div>
 </div>
 
-<!-- ============ ADMIN APP ============ -->
+<!-- ============ USER-FRIENDLY ADMIN APP (BOTTOM 3D MENU BAR) ============ -->
 <div id="app" class="hidden">
-  <aside class="sidebar" id="sidebar">
-    <div class="logo"><div class="mono">SP</div><div><b>SP Mines</b><span>Admin Panel</span></div></div>
-    <nav class="nav">
-      <button data-page="dash" class="active"><span class="ic3d" id="adm3d-dash"></span>Dashboard</button>
-      <button data-page="emps"><span class="ic3d" id="adm3d-emps"></span>Employees</button>
-      <button data-page="reports"><span class="ic3d" id="adm3d-reports"></span>Reports</button>
-      <button data-page="hours"><span class="ic3d" id="adm3d-hours"></span>Working Hours</button>
-      <button data-page="audit"><span class="ic3d" id="adm3d-audit"></span>Audit Log</button>
-    </nav>
-    <div class="foot"><button class="btn ghost" id="btn-admin-logout" style="width:100%">Log Out</button></div>
-  </aside>
-
-  <main class="main">
-    <div class="main-head">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button class="btn ghost sm hamb" id="hamb">&#9776;</button>
-        <button class="btn ghost sm" id="btn-back-emp" title="Back to Employee App">&larr; Employee App</button>
-        <h1 id="page-title">Dashboard</h1>
+  <!-- Clean Sticky Topbar -->
+  <header class="topbar">
+    <div class="brandwrap">
+      <div class="logo-tile">SP</div>
+      <div class="brand">
+        <b id="page-title">Dashboard</b>
+        <span>SP Mines Admin Panel</span>
       </div>
-      <div class="muted" id="whoami">—</div>
     </div>
+    <div class="adm-top-actions">
+      <span class="who-pill" id="whoami">Admin</span>
+      <button class="btn ghost xs" id="btn-back-emp" title="Switch to Employee App">&larr; Employee</button>
+      <button class="btn danger xs" id="btn-admin-logout" title="Log Out">Log Out</button>
+    </div>
+  </header>
 
-    <!-- DASHBOARD -->
+  <main class="adm-main">
+
+    <!-- DASHBOARD TAB -->
     <section id="page-dash" class="anim-tab">
-      <div class="toolbar">
-        <span class="muted">Date</span>
-        <input type="date" id="dash-date">
-        <button class="btn sm" id="btn-dash-refresh">Refresh</button>
-        <span class="muted" id="dash-sched"></span>
+      <!-- User-Friendly Quick Controls & Report Download -->
+      <div class="card" style="padding:14px 16px">
+        <div class="toolbar" style="margin-bottom:6px">
+          <input type="date" id="dash-date">
+          <button class="btn ghost sm" id="btn-dash-today">Today</button>
+          <button class="btn ghost sm" id="btn-dash-yest">Yesterday</button>
+          <button class="btn sm" id="btn-dash-refresh">Refresh</button>
+          <div style="flex:1"></div>
+          <button class="btn ok sm" id="btn-dash-dl">&#11015; Download Daily Report (CSV)</button>
+          <button class="btn ghost sm" id="btn-dash-pdf">&#128424; Print / PDF</button>
+        </div>
+        <div class="muted" id="dash-sched">Loading working schedule…</div>
       </div>
+
+      <!-- KPI Summary Tiles -->
       <div class="kpis" id="kpis"></div>
+
+      <!-- HERO: DAILY TIME-WISE PHOTO DRIVE LINKS + RED MARK MATRIX -->
       <div class="card">
-        <h2>Employee-Wise Summary (Selected Date)</h2>
-        <div class="tablewrap"><table id="tbl-empsum"><thead><tr>
+        <h2>
+          <span>Daily Time-Wise Photo Uploads (Google Drive Links)</span>
+          <div class="legend">
+            <span class="leg-item"><i class="leg-dot leg-ok"></i>On Time (Drive)</span>
+            <span class="leg-item"><i class="leg-dot leg-late"></i>Late (Drive)</span>
+            <span class="leg-item"><i class="leg-dot leg-miss"></i>Not Uploaded (Red)</span>
+            <span class="leg-item"><i class="leg-dot leg-pend"></i>Open Slot</span>
+          </div>
+        </h2>
+        <div class="toolbar" style="margin-bottom:12px">
+          <input class="grow" id="matrix-search" placeholder="Search employee name, ID, or category…">
+        </div>
+        <div class="matrix-wrap">
+          <table class="matrix-tbl" id="tbl-matrix">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Employee-Wise Summary -->
+      <div class="card">
+        <h2>Employee-Wise Compliance Summary</h2>
+        <div class="tablewrap"><table class="std" id="tbl-empsum"><thead><tr>
           <th>Employee ID</th><th>Employee Name</th><th>Category</th><th>Expected</th><th>On Time</th><th>Late</th><th>Missed</th><th>Compliance</th>
         </tr></thead><tbody></tbody></table></div>
       </div>
+
+      <!-- Recent Upload Activity -->
       <div class="card">
-        <h2>Today's Submission Activity</h2>
-        <div class="tablewrap"><table id="tbl-recent"><thead><tr>
-          <th>Date</th><th>Employee ID</th><th>Employee Name</th><th>Scheduled Time</th><th>Actual Upload Time</th><th>Status</th><th>Photo</th><th>GPS Map</th>
+        <h2>Recent Submissions (Selected Date)</h2>
+        <div class="tablewrap"><table class="std" id="tbl-recent"><thead><tr>
+          <th>Date</th><th>Employee ID</th><th>Employee Name</th><th>Scheduled Time</th><th>Actual Upload Time</th><th>Status</th><th>Drive Photo</th><th>GPS Map</th>
         </tr></thead><tbody></tbody></table></div>
       </div>
     </section>
 
-    <!-- EMPLOYEES -->
+    <!-- EMPLOYEES TAB -->
     <section id="page-emps" class="hidden anim-tab">
-      <div class="toolbar">
-        <input class="grow" id="emp-search" placeholder="Search Employee ID, name, category, mobile…">
-        <select id="emp-filter"><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
-        <button class="btn sm" id="btn-emp-search">Search</button>
-        <button class="btn sm" id="btn-emp-add">Add Employee</button>
+      <div class="card" style="padding:14px 16px">
+        <div class="toolbar" style="margin-bottom:0">
+          <input class="grow" id="emp-search" placeholder="Search Employee ID, name, category, mobile…">
+          <select id="emp-filter"><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+          <button class="btn sm" id="btn-emp-search">Search</button>
+          <button class="btn ok sm" id="btn-emp-add">+ Add Employee</button>
+        </div>
       </div>
-      <div class="tablewrap"><table id="tbl-emps"><thead><tr>
+      <div class="tablewrap"><table class="std" id="tbl-emps"><thead><tr>
         <th>Employee ID</th><th>Employee Name</th><th>Category</th><th>Designation</th><th>Mobile Number</th><th>Joining Date</th><th>Status</th><th>Actions</th>
       </tr></thead><tbody></tbody></table></div>
     </section>
 
-    <!-- FULL REPORTS -->
+    <!-- COMPLETE REPORTS TAB -->
     <section id="page-reports" class="hidden anim-tab">
       <div class="card">
-        <h2>Complete Report Filters</h2>
+        <h2>Complete Report &amp; Download</h2>
         <div class="toolbar">
           <select id="r-type">
             <option value="custom">Full Report (All Statuses)</option>
@@ -747,25 +837,26 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
           <select id="r-emp"><option value="">All Employees</option></select>
           <input type="date" id="r-from"><span class="muted">to</span><input type="date" id="r-to">
           <select id="r-status">
-            <option value="">All Statuses (On Time + Late + Missed)</option>
+            <option value="">All Statuses</option>
             <option value="On Time">On Time</option>
             <option value="Late">Late</option>
             <option value="Missed">Missed</option>
           </select>
           <button class="btn sm" id="btn-run-report">Load Report</button>
-          <button class="btn sm ghost" id="btn-dl-csv">Export CSV</button>
+          <button class="btn ok sm" id="btn-dl-csv">&#11015; Download CSV</button>
+          <button class="btn ghost sm" id="btn-dl-pdf">&#128424; Print / PDF</button>
         </div>
         <div class="muted" id="report-count"></div>
         <div class="rep-summary" id="rep-summary"></div>
       </div>
-      <div class="tablewrap"><table id="tbl-report"><thead><tr>
-        <th>Date</th><th>Employee ID</th><th>Employee Name</th><th>Category</th><th>Scheduled Time</th><th>Actual Upload Time</th><th>Submission Status</th><th>GPS Accuracy</th><th>Photo</th><th>GPS Location</th>
+      <div class="tablewrap"><table class="std" id="tbl-report"><thead><tr>
+        <th>Date</th><th>Employee ID</th><th>Employee Name</th><th>Category</th><th>Scheduled Time</th><th>Actual Upload Time</th><th>Submission Status</th><th>GPS Accuracy</th><th>Drive Photo</th><th>GPS Location</th>
       </tr></thead><tbody></tbody></table></div>
     </section>
 
-    <!-- WORKING HOURS -->
+    <!-- WORKING HOURS TAB -->
     <section id="page-hours" class="hidden anim-tab">
-      <div class="card" style="max-width:660px">
+      <div class="card" style="max-width:720px;margin-left:auto;margin-right:auto">
         <h2>Working Hours Configuration</h2>
         <div class="grid2">
           <div class="field"><label>Working Start Time</label><input type="time" id="h-start"></div>
@@ -780,25 +871,37 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
           <div class="field"><label>GPS Accuracy Threshold (m, 0 = Off)</label><input type="number" id="h-gpsth" min="0"></div>
           <div class="field"><label>Effective Date</label><input type="date" id="h-eff"></div>
         </div>
-        <button class="btn" id="btn-save-hours" style="margin-top:8px">Save Settings</button>
+        <button class="btn" id="btn-save-hours" style="margin-top:8px">Save Working Hours</button>
         <p class="muted" style="margin-top:10px">Changes apply from the effective date forward. Existing records remain unchanged.</p>
       </div>
       <div class="card">
         <h2>Schedule History</h2>
-        <div class="tablewrap"><table id="tbl-schedhist"><thead><tr>
+        <div class="tablewrap"><table class="std" id="tbl-schedhist"><thead><tr>
           <th>Effective Date</th><th>Start</th><th>End</th><th>Interval</th><th>Window</th><th>Allow Late</th><th>Created By</th><th>Created At</th>
         </tr></thead><tbody></tbody></table></div>
       </div>
     </section>
 
-    <!-- AUDIT -->
+    <!-- AUDIT LOG TAB -->
     <section id="page-audit" class="hidden anim-tab">
-      <div class="tablewrap"><table id="tbl-audit"><thead><tr>
-        <th>Timestamp</th><th>Admin ID</th><th>Action</th><th>Target Employee ID</th><th>Previous Value</th><th>New Value</th>
-      </tr></thead><tbody></tbody></table></div>
+      <div class="card">
+        <h2>System Audit Log</h2>
+        <div class="tablewrap"><table class="std" id="tbl-audit"><thead><tr>
+          <th>Timestamp</th><th>Admin ID</th><th>Action</th><th>Target Employee ID</th><th>Previous Value</th><th>New Value</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
     </section>
 
   </main>
+
+  <!-- Admin Bottom 3D Icon Navigation Bar -->
+  <nav class="adm-tabbar" id="adm-nav">
+    <button data-page="dash" class="active"><span class="ic3d" id="adm3d-dash"></span>Dashboard</button>
+    <button data-page="emps"><span class="ic3d" id="adm3d-emps"></span>Employees</button>
+    <button data-page="reports"><span class="ic3d" id="adm3d-reports"></span>Reports</button>
+    <button data-page="hours"><span class="ic3d" id="adm3d-hours"></span>Hours</button>
+    <button data-page="audit"><span class="ic3d" id="adm3d-audit"></span>Audit</button>
+  </nav>
 </div>
 </template>
 
@@ -806,7 +909,7 @@ tbody tr:hover{background:rgba(176,106,53,.09)}
 
 <script>
 // ======== APP ROUTER & SHARED UTILITIES ========
-var FALLBACK_API="https://script.google.com/macros/s/AKfycbxzS_vE0mueAcZ8L5hifEuMQmsCGLT24Cphz5CkANyRH-m20FRGThmTSwOtEU2z6iHpng/exec";
+var FALLBACK_API="https://script.google.com/macros/s/AKfycbywIlPubv9Df4s5AuzkuKj8gs0llvrUsmSMWfKrnRMXq9vZUAT35cDZx6sbXB4eSXSM3g/exec";
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 
 // Non-Blocking Top Lazy-Load Line Controller
@@ -844,7 +947,7 @@ function hideLoader(){
   }, 200);
 }
 
-// Grammar / Title-Case Normalizer (handles ALL CAPS or lowercase from Google Sheets)
+// Grammar / Title-Case Normalizer
 var UPPER_ACRO={SP:1,SSS:1,ID:1,GPS:1,PIN:1,MIS:1,CSV:1,HR:1,IT:1,JCB:1,DG:1,CCTV:1};
 function grammarCase(val){
   var s=String(val==null?'':val).trim().replace(/\s+/g,' ');
@@ -864,6 +967,7 @@ function normStatus(st){
   if(s==='late') return 'Late';
   if(s==='missed') return 'Missed';
   if(s==='pending') return 'Pending';
+  if(s==='upcoming') return 'Upcoming';
   if(s==='active') return 'Active';
   if(s==='inactive') return 'Inactive';
   return 'On Time';
@@ -993,7 +1097,6 @@ var SESSION_KEY = 'spmm_emp_session_v2';
 var ROSTER_KEY  = 'spmm_roster_v2';
 var state = { session:null, stream:null, lastPhoto:null, gps:null, facing:'environment' };
 
-// Inject 3D Menu & Stat Icons
 document.getElementById('nav3d-dash').innerHTML = icon3d('dash', 23);
 document.getElementById('nav3d-hist').innerHTML = icon3d('hist', 23);
 document.getElementById('nav3d-prof').innerHTML = icon3d('prof', 23);
@@ -1031,11 +1134,7 @@ function tab(name){
   ['dash','cam','confirm','hist','profile'].forEach(function(t){
     var el = document.getElementById('tab-'+t);
     el.classList.toggle('hidden', t !== name);
-    if(t === name){
-      el.classList.remove('anim-tab');
-      void el.offsetWidth;
-      el.classList.add('anim-tab');
-    }
+    if(t === name){ el.classList.remove('anim-tab'); void el.offsetWidth; el.classList.add('anim-tab'); }
   });
   document.querySelectorAll('.tabbar button').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-tab') === name);
@@ -1049,12 +1148,8 @@ function updNet(){
 }
 window.addEventListener('online',updNet); window.addEventListener('offline',updNet);
 
-// ============ ROSTER & LOGIN ============
 var _roster=[];
-function catOf(e){
-  var c = grammarCase(e.category || '');
-  return c ? c : 'Uncategorized';
-}
+function catOf(e){ var c = grammarCase(e.category || ''); return c ? c : 'Uncategorized'; }
 
 function fillCats(list){
   var sel=document.getElementById('li-cat');
@@ -1068,9 +1163,7 @@ function fillCats(list){
   if(hasBlank) cats.push('Uncategorized');
   var cur=sel.value;
   sel.innerHTML='<option value="">— Select Category —</option>';
-  cats.forEach(function(c){
-    sel.innerHTML+='<option value="'+esc(c)+'">'+esc(c)+'</option>';
-  });
+  cats.forEach(function(c){ sel.innerHTML+='<option value="'+esc(c)+'">'+esc(c)+'</option>'; });
   if(cur && cats.indexOf(cur)>=0) sel.value=cur;
 }
 
@@ -1083,9 +1176,7 @@ function fillNames(cat){
   wrap.style.display='block';
   if(!people.length){ sel.innerHTML='<option value="">No employees in this category</option>'; return; }
   sel.innerHTML='<option value="">— Select Your Name —</option>';
-  people.forEach(function(e){
-    sel.innerHTML+='<option value="'+esc(e.empId)+'">'+esc(grammarCase(e.name))+'</option>';
-  });
+  people.forEach(function(e){ sel.innerHTML+='<option value="'+esc(e.empId)+'">'+esc(grammarCase(e.name))+'</option>'; });
 }
 
 function fillRoster(list){
@@ -1106,10 +1197,7 @@ function loadRoster(){
     .then(function(r){ return r.json(); })
     .then(function(j){
       hideLoader();
-      if(j.ok){
-        localStorage.setItem(ROSTER_KEY, JSON.stringify(j.roster));
-        fillRoster(j.roster);
-      }
+      if(j.ok){ localStorage.setItem(ROSTER_KEY, JSON.stringify(j.roster)); fillRoster(j.roster); }
     })
     .catch(function(){
       hideLoader();
@@ -1152,7 +1240,6 @@ document.getElementById('link-admin').onclick=function(e){
   location.href=location.origin+location.pathname+'?app=admin';
 };
 
-// ============ INSTANT CACHE-FIRST SESSION BOOT ============
 function loadSession(){
   var cached = null;
   try{ cached = JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){}
@@ -1172,7 +1259,6 @@ function loadSession(){
   });
 }
 
-// ============ DASHBOARD RENDER ============
 function renderDash(j){
   var p=j.profile;
   var cleanName = grammarCase(p.name);
@@ -1185,13 +1271,9 @@ function renderDash(j){
   set('p-name',cleanName); set('p-id',p.empId); set('p-cat',cleanCat);
   set('p-desg',cleanDesg); set('p-mob',p.mobile||'—'); set('p-join',fmtJoin(p.joining));
 
-  // Reframed Telemetry Stats + Compliance Progress Bar
-  var onT = Number(j.summary.onTime||0);
-  var lat = Number(j.summary.late||0);
-  var mis = Number(j.summary.missed||0);
-  var pen = Number(j.summary.pending||0);
-  set('s-ontime', onT); set('s-late', lat);
-  set('s-missed', mis); set('s-pending', pen);
+  var onT = Number(j.summary.onTime||0), lat = Number(j.summary.late||0),
+      mis = Number(j.summary.missed||0), pen = Number(j.summary.pending||0);
+  set('s-ontime', onT); set('s-late', lat); set('s-missed', mis); set('s-pending', pen);
 
   var elapsed = onT + lat + mis;
   var totalAll = Math.max(1, elapsed + pen);
@@ -1202,7 +1284,6 @@ function renderDash(j){
   document.getElementById('bar-late').style.width = Math.round((lat / totalAll) * 100) + '%';
   document.getElementById('bar-miss').style.width = Math.round((mis / totalAll) * 100) + '%';
 
-  // Upgraded Late / On-Time Slot List
   var sl=document.getElementById('slotlist'); sl.innerHTML='';
   j.slots.forEach(function(s){
     var st = normStatus(s.status);
@@ -1222,16 +1303,12 @@ function renderDash(j){
             '<span class="subt">'+esc(cfg.sub)+'</span>' +
           '</div>' +
         '</div>' +
-        '<div class="slot-right">' +
-          '<span class="badge '+cfg.badge+'">'+esc(st)+'</span>' +
-        '</div>' +
+        '<div class="slot-right"><span class="badge '+cfg.badge+'">'+esc(st)+'</span></div>' +
       '</div>';
   });
 
-  // Current Slot Action Card
   var btn=document.getElementById('btn-capture');
-  btn.disabled=false;
-  btn.textContent='Capture Photo';
+  btn.disabled=false; btn.textContent='Capture Photo';
   if(!j.monitoringEnabled){
     set('cd-label','Monitoring paused — photos still saved'); set('cd-time',j.serverTime||'—');
   } else if(j.openSlot && j.openTaken){
@@ -1262,7 +1339,6 @@ function refreshDash(){
   }).catch(function(){});
 }
 
-// ============ CAMERA & PRE-WARMED GPS ============
 function prewarmGps(){
   if(!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(function(pos){
@@ -1331,7 +1407,6 @@ function startGps(){
   },{enableHighAccuracy:true,timeout:10000,maximumAge:10000});
 }
 
-// ============ SUBMIT PHOTO ============
 document.getElementById('btn-submit').onclick=function(){
   if(!state.lastPhoto){ toast('Please capture a photo first.',true); return; }
   var g=state.gps||{};
@@ -1358,17 +1433,13 @@ document.getElementById('btn-submit').onclick=function(){
 };
 document.getElementById('btn-confirm-ok').onclick=function(){ tab('dash'); refreshDash(); };
 
-// ============ UPGRADED HISTORY ============
 function loadHistory(){
   var el=document.getElementById('histlist');
   if(!el.children.length || el.textContent.indexOf('Loading')>=0){
     el.innerHTML='<div class="row"><span class="k">Loading submission history…</span></div>';
   }
   api('emp.history',{}).then(function(j){
-    if(!j.history.length){
-      el.innerHTML='<div class="row"><span class="k">No submissions recorded yet.</span></div>';
-      return;
-    }
+    if(!j.history.length){ el.innerHTML='<div class="row"><span class="k">No submissions recorded yet.</span></div>'; return; }
     el.innerHTML='';
     j.history.forEach(function(h){
       var st = normStatus(h.status);
@@ -1386,26 +1457,20 @@ function loadHistory(){
               '<span class="subt">Uploaded at '+esc(h.uploadTime || '—')+'</span>' +
             '</div>' +
           '</div>' +
-          '<div class="slot-right">' +
-            '<span class="badge '+bdgCls+'">'+esc(st)+'</span>' +
-            photoLink +
-          '</div>' +
+          '<div class="slot-right"><span class="badge '+bdgCls+'">'+esc(st)+'</span>'+photoLink+'</div>' +
         '</div>';
     });
   }).catch(function(e){ el.innerHTML='<div class="row"><span class="k">'+esc(e.message)+'</span></div>'; });
 }
 
 document.getElementById('btn-logout').onclick=function(){
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(SESSION_KEY);
   stopCam(); loadRoster(); show('view-login');
 };
-
 document.getElementById('btn-install-help').onclick=function(){
   toast('Android: Browser menu → Add to Home screen. iPhone: Safari → Share → Add to Home Screen.');
 };
 
-// Service Worker & Manifest
 (function(){
   try{
     var sameOrigin = (API.indexOf(location.origin)===0);
@@ -1442,16 +1507,16 @@ function initAdminApp(){
 
 var API="<?= webAppUrl ?>"; if(API.indexOf('script.google.com')<0) API=FALLBACK_API;
 var TK='spmm_admin_token';
-var DASH_CACHE_KEY='spmm_admin_dash_v2';
-var EMPS_CACHE_KEY='spmm_admin_emps_v2';
+var DASH_CACHE_KEY='spmm_admin_dash_v3';
+var EMPS_CACHE_KEY='spmm_admin_emps_v3';
 var S={ dashboard:null, reportRows:[], emps:[] };
 
-// Inject 3D Sidebar Icons
-document.getElementById('adm3d-dash').innerHTML    = icon3d('dash', 22);
-document.getElementById('adm3d-emps').innerHTML    = icon3d('emps', 22);
-document.getElementById('adm3d-reports').innerHTML = icon3d('reports', 22);
-document.getElementById('adm3d-hours').innerHTML   = icon3d('hours', 22);
-document.getElementById('adm3d-audit').innerHTML   = icon3d('audit', 22);
+// Inject 3D Bottom Menu Icons
+document.getElementById('adm3d-dash').innerHTML    = icon3d('dash', 24);
+document.getElementById('adm3d-emps').innerHTML    = icon3d('emps', 24);
+document.getElementById('adm3d-reports').innerHTML = icon3d('reports', 24);
+document.getElementById('adm3d-hours').innerHTML   = icon3d('hours', 24);
+document.getElementById('adm3d-audit').innerHTML   = icon3d('audit', 24);
 
 function api(action, payload, opts){
   opts = opts || {};
@@ -1490,18 +1555,19 @@ function go(page){
     sec.classList.toggle('hidden', p!==page);
     if(p===page){ sec.classList.remove('anim-tab'); void sec.offsetWidth; sec.classList.add('anim-tab'); }
   });
-  document.querySelectorAll('.nav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-page')===page); });
+  document.querySelectorAll('#adm-nav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-page')===page); });
   var titles={dash:'Dashboard',emps:'Employees',reports:'Complete Reports',hours:'Working Hours',audit:'Audit Log'};
   document.getElementById('page-title').textContent=titles[page];
-  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo({top:0, behavior:'smooth'});
   if(page==='dash') loadDash();
   if(page==='emps') loadEmps();
   if(page==='reports') loadReportSetup();
   if(page==='hours') loadHours();
   if(page==='audit') loadAudit();
 }
-document.querySelectorAll('.nav button').forEach(function(b){ b.onclick=function(){ go(b.getAttribute('data-page')); }; });
-document.getElementById('hamb').onclick=function(){ document.getElementById('sidebar').classList.toggle('open'); };
+document.querySelectorAll('#adm-nav button').forEach(function(b){
+  b.onclick=function(){ go(b.getAttribute('data-page')); };
+});
 
 function initAuth(){
   api('admin.setupState',{}).then(function(j){
@@ -1552,36 +1618,103 @@ function backToEmployee(e){
 var _le=document.getElementById('link-employee'); if(_le) _le.onclick=backToEmployee;
 var _be=document.getElementById('btn-back-emp'); if(_be) _be.onclick=backToEmployee;
 
-/* ---- DASHBOARD ---- */
+/* ---- DASHBOARD + TIME-WISE DRIVE MATRIX ---- */
+function renderMatrix(j){
+  var hours = j.hours || [];
+  var rows  = j.hourlyMatrix || [];
+  var q = mval('matrix-search').toLowerCase();
+
+  var thead = document.querySelector('#tbl-matrix thead');
+  var tbody = document.querySelector('#tbl-matrix tbody');
+
+  var hHtml = '<tr><th class="sticky-col">Employee</th>';
+  hours.forEach(function(h){
+    hHtml += '<th>'+esc(h.shortLabel || h.label)+'</th>';
+  });
+  hHtml += '</tr>';
+  thead.innerHTML = hHtml;
+
+  var filtered = rows.filter(function(r){
+    if(!q) return true;
+    var hay = (r.empId + ' ' + r.name + ' ' + (r.category||'')).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="'+(hours.length+1)+'" class="muted" style="padding:18px;text-align:center">No employees match your filter.</td></tr>';
+    return;
+  }
+
+  var bHtml = '';
+  filtered.forEach(function(r){
+    bHtml += '<tr>';
+    bHtml += '<td class="sticky-col">' +
+      '<span class="emp-cell-name">'+esc(grammarCase(r.name))+'</span>' +
+      '<span class="emp-cell-meta">'+esc(r.empId)+(r.category ? (' &middot; '+esc(grammarCase(r.category))) : '')+'</span>' +
+    '</td>';
+
+    (r.cells || []).forEach(function(c){
+      var st = normStatus(c.status);
+      if(st === 'On Time' || st === 'Late'){
+        var cls = (st === 'Late') ? 'drv-late' : 'drv-ok';
+        var tag = c.photoUrl ? 'Drive &#8599;' : st;
+        if(c.photoUrl){
+          bHtml += '<td><a class="drv-chip '+cls+'" href="'+esc(c.photoUrl)+'" target="_blank" title="Open Google Drive Photo ('+esc(st)+' at '+esc(c.uploadTime)+')">'+
+            '<span>'+tag+'</span><span class="dt">'+esc(c.uploadTime || st)+'</span></a></td>';
+        } else {
+          bHtml += '<td><span class="drv-chip '+cls+'"><span>'+esc(st)+'</span><span class="dt">'+esc(c.uploadTime || '—')+'</span></span></td>';
+        }
+      } else if(st === 'Missed'){
+        bHtml += '<td class="cell-missed"><span class="red-mark" title="Photo not uploaded for this slot">&#10005; Missed<span>No Photo</span></span></td>';
+      } else if(st === 'Pending'){
+        bHtml += '<td><span class="pend-mark">Open</span></td>';
+      } else {
+        bHtml += '<td><span class="up-mark">—</span></td>';
+      }
+    });
+
+    bHtml += '</tr>';
+  });
+  tbody.innerHTML = bHtml;
+}
+
 function renderAdminDash(j){
   S.dashboard=j;
-  document.getElementById('dash-sched').textContent='Schedule: '+j.schedule.start+'–'+j.schedule.end+
-    ' · Interval '+j.schedule.interval+'m · Window '+j.schedule.window+'m'+(j.workingDay?'':' · (Non-Working Day)');
+  document.getElementById('dash-sched').textContent='Date: '+j.date+' · Schedule: '+j.schedule.start+'–'+j.schedule.end+
+    ' · Window: '+j.schedule.window+' min'+(j.workingDay?'':' · (Non-Working Day)');
   var k=j.kpi;
   var cards=[
-    ['Total Employees',k.totalEmployees,''],['Active',k.activeEmployees,'good'],['Inactive',k.inactiveEmployees,''],
-    ['Expected Slots',k.expected,''],['On Time',k.onTime,'good'],['Late',k.late,'warn'],
-    ['Missed',k.missed,'bad'],['Compliance %',k.compliance+'%',k.compliance>=80?'good':(k.compliance<50?'bad':'warn')]
+    ['Active Staff',k.activeEmployees + ' / ' + k.totalEmployees,''],
+    ['Expected Slots',k.expected,''],
+    ['On Time',k.onTime,'good'],
+    ['Late Uploads',k.late,'warn'],
+    ['Missed (Red)',k.missed,'bad'],
+    ['Compliance %',k.compliance+'%',k.compliance>=80?'good':(k.compliance<50?'bad':'warn')]
   ];
+  document.getElementById('kpis').style.gridTemplateColumns = (window.innerWidth <= 760) ? 'repeat(2,1fr)' : 'repeat(3,1fr)';
   document.getElementById('kpis').innerHTML=cards.map(function(c){
     return '<div class="kpi '+(c[2])+'"><div class="n">'+c[1]+'</div><div class="l">'+c[0]+'</div></div>';
   }).join('');
 
+  renderMatrix(j);
+
   var tb=document.querySelector('#tbl-empsum tbody'); tb.innerHTML='';
-  j.employeeSummary.forEach(function(e){
+  (j.employeeSummary||[]).forEach(function(e){
     tb.innerHTML+='<tr><td>'+esc(e.empId)+'</td><td>'+esc(grammarCase(e.name))+'</td><td>'+esc(grammarCase(e.category||'—'))+'</td>'+
-      '<td>'+e.expected+'</td><td>'+e.onTime+'</td><td>'+e.late+'</td><td>'+e.missed+'</td><td><b>'+e.compliance+'%</b></td></tr>';
+      '<td>'+e.expected+'</td><td style="color:#4ade80;font-weight:700">'+e.onTime+'</td>'+
+      '<td style="color:#fbbf24;font-weight:700">'+e.late+'</td><td style="color:#ff6b63;font-weight:700">'+e.missed+'</td>'+
+      '<td><b>'+e.compliance+'%</b></td></tr>';
   });
-  if(!j.employeeSummary.length) tb.innerHTML='<tr><td colspan="8" class="muted">No active employees found.</td></tr>';
+  if(!(j.employeeSummary||[]).length) tb.innerHTML='<tr><td colspan="8" class="muted">No active employees found.</td></tr>';
 
   var rb=document.querySelector('#tbl-recent tbody'); rb.innerHTML='';
-  j.recent.forEach(function(r){
-    var photo = r.photoUrl ? '<a class="linka" href="'+esc(r.photoUrl)+'" target="_blank">Open</a>' : '—';
+  (j.recent||[]).forEach(function(r){
+    var photo = r.photoUrl ? '<a class="linka" href="'+esc(r.photoUrl)+'" target="_blank">Open Drive &#8599;</a>' : '—';
     var maps  = r.mapsUrl  ? '<a class="linka" href="'+esc(r.mapsUrl)+'" target="_blank">Map</a>'  : '—';
     rb.innerHTML+='<tr><td>'+esc(r.date)+'</td><td>'+esc(r.empId)+'</td><td>'+esc(grammarCase(r.name))+'</td>'+
       '<td>'+esc(r.scheduled)+'</td><td>'+esc(r.uploadTime||'—')+'</td><td>'+badge(r.status)+'</td><td>'+photo+'</td><td>'+maps+'</td></tr>';
   });
-  if(!j.recent.length) rb.innerHTML='<tr><td colspan="8" class="muted">No activity recorded yet.</td></tr>';
+  if(!(j.recent||[]).length) rb.innerHTML='<tr><td colspan="8" class="muted">No uploads recorded for this date yet.</td></tr>';
 }
 
 function loadDash(){
@@ -1590,15 +1723,47 @@ function loadDash(){
   var cached = null;
   if(d === today()){
     try{ cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY)||'null'); }catch(e){}
-    if(cached && cached.date === d) renderAdminDash(cached);
+    if(cached && cached.date === d && cached.hourlyMatrix) renderAdminDash(cached);
   }
   api('admin.dashboard',{date:d}).then(function(j){
     if(d === today()) localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(j));
     renderAdminDash(j);
   }).catch(function(e){ toast(e.message,true); });
 }
+
 document.getElementById('btn-dash-refresh').onclick=loadDash;
 document.getElementById('dash-date').addEventListener('change',loadDash);
+document.getElementById('matrix-search').addEventListener('input',function(){ if(S.dashboard) renderMatrix(S.dashboard); });
+document.getElementById('btn-dash-today').onclick=function(){ document.getElementById('dash-date').value=today(); loadDash(); };
+document.getElementById('btn-dash-yest').onclick=function(){ document.getElementById('dash-date').value=dateOffset(-1); loadDash(); };
+document.getElementById('btn-dash-pdf').onclick=function(){ window.print(); };
+
+// Download Daily Time-Wise Matrix Report (CSV with Drive Links & MISSED marks)
+document.getElementById('btn-dash-dl').onclick=function(){
+  var j = S.dashboard;
+  if(!j || !j.hourlyMatrix || !j.hourlyMatrix.length){ toast('Load dashboard data first.', true); return; }
+  var hours = j.hours || [];
+  var head = ['Date','Employee ID','Employee Name','Category','On Time','Late','Missed','Compliance %'];
+  hours.forEach(function(h){ head.push(h.label); });
+
+  var lines = [head.map(q).join(',')];
+  j.hourlyMatrix.forEach(function(r){
+    var row = [j.date, r.empId, grammarCase(r.name), grammarCase(r.category||''), r.onTime, r.late, r.missed, r.compliance + '%'];
+    (r.cells || []).forEach(function(c){
+      var st = normStatus(c.status);
+      if(st === 'On Time' || st === 'Late'){
+        row.push(st + ' (' + (c.uploadTime || '') + ')' + (c.photoUrl ? (' - ' + c.photoUrl) : ''));
+      } else if(st === 'Missed'){
+        row.push('MISSED');
+      } else {
+        row.push(st);
+      }
+    });
+    lines.push(row.map(q).join(','));
+  });
+  dl(lines.join('\n'), 'SP_Mines_Daily_Photo_Report_' + j.date + '.csv');
+  toast('Daily Report downloaded!', false);
+};
 
 /* ---- EMPLOYEES ---- */
 function renderEmpsTable(list){
@@ -1611,10 +1776,10 @@ function renderEmpsTable(list){
       '<td>'+esc(e.mobile||'')+'</td><td>'+esc(e.joining||'')+'</td>'+
       '<td>'+badge(e.status)+'</td>'+
       '<td class="actions-cell">'+
-        '<button class="btn sm ghost" onclick="editEmp(\''+esc(e.empId)+'\')">Edit</button>'+
-        '<button class="btn sm ghost" onclick="resetPin(\''+esc(e.empId)+'\')">PIN</button>'+
-        (active?'<button class="btn sm danger" onclick="deact(\''+esc(e.empId)+'\')">Off</button>'
-               :'<button class="btn sm" onclick="react(\''+esc(e.empId)+'\')">On</button>')+
+        '<button class="btn xs ghost" onclick="editEmp(\''+esc(e.empId)+'\')">Edit</button>'+
+        '<button class="btn xs ghost" onclick="resetPin(\''+esc(e.empId)+'\')">PIN</button>'+
+        (active?'<button class="btn xs danger" onclick="deact(\''+esc(e.empId)+'\')">Off</button>'
+               :'<button class="btn xs ok" onclick="react(\''+esc(e.empId)+'\')">On</button>')+
       '</td></tr>';
   });
   if(!S.emps.length) tb.innerHTML='<tr><td colspan="8" class="muted">No employees found.</td></tr>';
@@ -1717,7 +1882,7 @@ window.react=function(id){
   api('admin.emp.reactivate',{empId:id}).then(function(j){ toast(j.message); loadEmps(); }).catch(function(e){ toast(e.message,true); });
 };
 
-/* ---- COMPLETE REPORTS (AUTO-LOADS FULL REPORT ON OPEN) ---- */
+/* ---- COMPLETE REPORTS ---- */
 function loadReportSetup(){
   var t = today();
   if(!mval('r-from')) document.getElementById('r-from').value = t;
@@ -1742,6 +1907,7 @@ function loadReportSetup(){
 }
 
 document.getElementById('btn-run-report').onclick=runReport;
+document.getElementById('btn-dl-pdf').onclick=function(){ window.print(); };
 document.getElementById('r-type').addEventListener('change',function(){
   var t=today();
   if(this.value==='daily'){ document.getElementById('r-from').value=t; document.getElementById('r-to').value=t; }
@@ -1759,14 +1925,15 @@ function runReport(){
       '<div class="rep-box"><b>'+sum.total+'</b><span>Total Slots</span></div>'+
       '<div class="rep-box"><b style="color:#4ade80">'+sum.onTime+'</b><span>On Time</span></div>'+
       '<div class="rep-box"><b style="color:#fbbf24">'+sum.late+'</b><span>Late</span></div>'+
-      '<div class="rep-box"><b style="color:#f87171">'+sum.missed+'</b><span>Missed</span></div>'+
+      '<div class="rep-box"><b style="color:#ff6b63">'+sum.missed+'</b><span>Missed</span></div>'+
       '<div class="rep-box"><b style="color:var(--copper2)">'+sum.compliance+'%</b><span>Compliance</span></div>';
 
     var tb=document.querySelector('#tbl-report tbody'); tb.innerHTML='';
     S.reportRows.forEach(function(r){
-      var photo=r.photoUrl?'<a class="linka" href="'+esc(r.photoUrl)+'" target="_blank">Open</a>':'—';
+      var isMissed = normStatus(r.status)==='Missed';
+      var photo=r.photoUrl?'<a class="linka" href="'+esc(r.photoUrl)+'" target="_blank">Open Drive &#8599;</a>':(isMissed?'<span style="color:#ff6b63;font-weight:700">Not Uploaded</span>':'—');
       var maps=r.mapsUrl?'<a class="linka" href="'+esc(r.mapsUrl)+'" target="_blank">Map</a>':'—';
-      tb.innerHTML+='<tr>'+
+      tb.innerHTML+='<tr'+(isMissed?' style="background:rgba(226,59,46,.08)"':'')+'>'+
         '<td>'+esc(r.date)+'</td>'+
         '<td>'+esc(r.empId)+'</td>'+
         '<td>'+esc(grammarCase(r.name))+'</td>'+
@@ -1785,15 +1952,16 @@ function runReport(){
 
 document.getElementById('btn-dl-csv').onclick=function(){
   if(!S.reportRows.length){ toast('Load a report first.',true); return; }
-  var head=['Date','Employee ID','Employee Name','Category','Scheduled Time','Actual Upload Time','Submission Status','GPS Accuracy','Photo URL','GPS Location'];
+  var head=['Date','Employee ID','Employee Name','Category','Scheduled Time','Actual Upload Time','Submission Status','GPS Accuracy','Drive Photo URL','GPS Location'];
   var lines=[head.join(',')];
   S.reportRows.forEach(function(r){
     lines.push([r.date,r.empId,q(grammarCase(r.name)),q(grammarCase(r.category||'')),r.scheduled,r.uploadTime,normStatus(r.status),r.accuracy||'',r.photoUrl,r.mapsUrl].join(','));
   });
   var type=mval('r-type'); var fname='SP_Mines_'+(type.charAt(0).toUpperCase()+type.slice(1))+'_Report.csv';
   dl(lines.join('\n'),fname);
+  toast('Report CSV downloaded!', false);
 };
-function q(s){ s=String(s||''); return (s.indexOf(',')>=0||s.indexOf('"')>=0)?'"'+s.replace(/"/g,'""')+'"':s; }
+function q(s){ s=String(s==null?'':s); return (s.indexOf(',')>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)?'"'+s.replace(/"/g,'""')+'"':s; }
 function dl(content,name){
   var blob=new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8;'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
@@ -1856,18 +2024,19 @@ function badge(st){
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function today(){ var d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function dateOffset(days){ var d=new Date(Date.now()+days*86400000); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
 function p2(n){ return n<10?'0'+n:''+n; }
 
 /* ---- BOOT ---- */
 if(localStorage.getItem(TK)){
   var cachedDash=null;
   try{ cachedDash=JSON.parse(localStorage.getItem(DASH_CACHE_KEY)||'null'); }catch(e){}
-  if(cachedDash && cachedDash.kpi){
+  if(cachedDash && cachedDash.kpi && cachedDash.hourlyMatrix){
     enterApp('Admin');
     renderAdminDash(cachedDash);
   }
   api('admin.session',{}).then(function(j){
-    if(!cachedDash) enterApp(j.name);
+    if(!cachedDash || !cachedDash.hourlyMatrix) enterApp(j.name);
     else document.getElementById('whoami').textContent=grammarCase(j.name||'Admin');
   }).catch(function(){
     localStorage.removeItem(TK);
